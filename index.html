@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imperial Peg Solitaire | 孔明棋 · 独立钻石</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Serif SC for luxury aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       BASE & LUXURY STUDIO BACKDROP
+       ========================================================================= */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Cinzel', Georgia, serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 30% 15%, #1d2129 0%, #101217 55%, #090a0d 100%);
+      color: #e8e6e1;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Glassmorphic dark studio panels */
+    .studio-panel {
+      background: linear-gradient(145deg, rgba(30, 34, 42, 0.82), rgba(18, 20, 26, 0.92));
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+    }
+
+    /* =========================================================================
+       CIRCULAR ARTISAN BOARD & MATERIAL THEMES
+       ========================================================================= */
+    .board-stage {
+      position: relative;
+      width: min(88vw, 560px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.5s ease, box-shadow 0.5s ease;
+      user-select: none;
+    }
+
+    /* Outer beveled rim & recessed groove for captured marbles */
+    .board-groove {
+      position: absolute;
+      inset: 4.5%;
+      border-radius: 50%;
+      pointer-events: none;
+      transition: all 0.5s ease;
+    }
+
+    /* Inner decorative metallic inlay ring */
+    .board-inlay-ring {
+      position: absolute;
+      inset: 13.5%;
+      border-radius: 50%;
+      pointer-events: none;
+      transition: all 0.5s ease;
+    }
+
+    /* Playing grid container */
+    .board-grid {
+      position: relative;
+      z-index: 10;
+      width: 68%;
+      height: 68%;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(7, 1fr);
+      gap: 2.2%;
+      padding: 2%;
+    }
+
+    /* Captured marbles ring layer */
+    .captured-ring {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* ---------------- THEME 1: IMPERIAL WALNUT & JADE ---------------- */
+    .theme-walnut-jade .board-stage {
+      background:
+        repeating-radial-gradient(circle at 48% 52%, rgba(0, 0, 0, 0.07) 0px, rgba(0, 0, 0, 0.07) 2px, transparent 3px, transparent 9px),
+        radial-gradient(circle at 32% 28%, #5b3822 0%, #3d2314 48%, #24130a 85%, #160b05 100%);
+      box-shadow:
+        0 32px 70px rgba(0, 0, 0, 0.78),
+        0 8px 24px rgba(0, 0, 0, 0.6),
+        inset 0 3px 6px rgba(255, 215, 170, 0.2),
+        inset 0 -8px 18px rgba(0, 0, 0, 0.75);
+      border: 2px solid rgba(180, 130, 75, 0.25);
+    }
+
+    .theme-walnut-jade .board-groove {
+      background: radial-gradient(circle at 50% 50%, transparent 79%, rgba(12, 5, 2, 0.68) 84%, rgba(8, 3, 1, 0.82) 91%, rgba(255, 210, 160, 0.14) 98%, transparent 100%);
+      box-shadow: inset 0 5px 14px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(255, 210, 160, 0.12);
+    }
+
+    .theme-walnut-jade .board-inlay-ring {
+      border: 2px solid rgba(212, 175, 55, 0.55);
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.18), inset 0 0 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .theme-walnut-jade .hole-socket {
+      background: radial-gradient(circle at 38% 35%, #1b0e07 0%, #2b170c 60%, #442615 100%);
+      box-shadow:
+        inset 0 4px 8px rgba(0, 0, 0, 0.85),
+        inset 0 -1px 2px rgba(255, 210, 165, 0.18),
+        0 1px 1px rgba(255, 215, 175, 0.12);
+    }
+
+    .theme-walnut-jade .peg-marble {
+      background:
+        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.88) 0%, rgba(215, 255, 238, 0.55) 14%, transparent 32%),
+        radial-gradient(circle at 68% 74%, rgba(132, 232, 195, 0.42) 0%, transparent 45%),
+        radial-gradient(circle at 42% 40%, #6ee7b7 0%, #10b981 36%, #047857 72%, #022c22 100%);
+      box-shadow:
+        0 8px 14px rgba(0, 0, 0, 0.65),
+        0 3px 5px rgba(0, 0, 0, 0.45),
+        inset 0 -3px 6px rgba(2, 44, 34, 0.7),
+        inset 0 2px 4px rgba(220, 255, 240, 0.5);
+    }
+
+    /* ---------------- THEME 2: OBSIDIAN MARBLE & PEARL ---------------- */
+    .theme-obsidian-pearl .board-stage {
+      background:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.04) 0%, transparent 28%, rgba(255, 255, 255, 0.03) 48%, transparent 52%, rgba(255, 255, 255, 0.025) 78%, transparent 100%),
+        radial-gradient(circle at 30% 25%, #2f3542 0%, #1c2028 48%, #101318 85%, #07090c 100%);
+      box-shadow:
+        0 32px 70px rgba(0, 0, 0, 0.85),
+        0 8px 24px rgba(0, 0, 0, 0.65),
+        inset 0 3px 6px rgba(255, 255, 255, 0.14),
+        inset 0 -8px 18px rgba(0, 0, 0, 0.85);
+      border: 2px solid rgba(212, 175, 55, 0.35);
+    }
+
+    .theme-obsidian-pearl .board-groove {
+      background: radial-gradient(circle at 50% 50%, transparent 79%, rgba(4, 6, 10, 0.75) 84%, rgba(2, 3, 5, 0.88) 91%, rgba(212, 175, 55, 0.16) 98%, transparent 100%);
+      box-shadow: inset 0 5px 14px rgba(0, 0, 0, 0.82), 0 1px 2px rgba(255, 255, 255, 0.1);
+    }
+
+    .theme-obsidian-pearl .board-inlay-ring {
+      border: 2px solid rgba(234, 197, 94, 0.65);
+      box-shadow: 0 0 14px rgba(234, 197, 94, 0.22), inset 0 0 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .theme-obsidian-pearl .hole-socket {
+      background: radial-gradient(circle at 38% 35%, #07090c 0%, #12161d 65%, #242a35 100%);
+      box-shadow:
+        inset 0 4px 8px rgba(0, 0, 0, 0.9),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.14),
+        0 1px 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .theme-obsidian-pearl .peg-marble {
+      background:
+        radial-gradient(circle at 30% 25%, #ffffff 0%, rgba(255, 252, 240, 0.85) 18%, transparent 36%),
+        radial-gradient(circle at 70% 75%, rgba(245, 215, 160, 0.5) 0%, transparent 45%),
+        radial-gradient(circle at 42% 40%, #fffdf7 0%, #ebe3d0 42%, #bcae92 78%, #6d614d 100%);
+      box-shadow:
+        0 8px 15px rgba(0, 0, 0, 0.72),
+        0 3px 5px rgba(0, 0, 0, 0.5),
+        inset 0 -3px 6px rgba(90, 78, 58, 0.6),
+        inset 0 2px 4px rgba(255, 255, 255, 0.9);
+    }
+
+    /* ---------------- THEME 3: ROSEWOOD & OBSIDIAN ---------------- */
+    .theme-rosewood-onyx .board-stage {
+      background:
+        repeating-radial-gradient(circle at 52% 48%, rgba(0, 0, 0, 0.08) 0px, rgba(0, 0, 0, 0.08) 2px, transparent 3px, transparent 10px),
+        radial-gradient(circle at 30% 25%, #6e2626 0%, #4b1719 48%, #2c0c0e 85%, #180607 100%);
+      box-shadow:
+        0 32px 70px rgba(0, 0, 0, 0.8),
+        0 8px 24px rgba(0, 0, 0, 0.6),
+        inset 0 3px 6px rgba(255, 185, 165, 0.22),
+        inset 0 -8px 18px rgba(0, 0, 0, 0.8);
+      border: 2px solid rgba(215, 145, 110, 0.28);
+    }
+
+    .theme-rosewood-onyx .board-groove {
+      background: radial-gradient(circle at 50% 50%, transparent 79%, rgba(16, 4, 5, 0.72) 84%, rgba(10, 2, 3, 0.86) 91%, rgba(255, 190, 160, 0.15) 98%, transparent 100%);
+      box-shadow: inset 0 5px 14px rgba(0, 0, 0, 0.76), 0 1px 2px rgba(255, 190, 160, 0.12);
+    }
+
+    .theme-rosewood-onyx .board-inlay-ring {
+      border: 2px solid rgba(226, 176, 126, 0.55);
+      box-shadow: 0 0 10px rgba(226, 176, 126, 0.18), inset 0 0 6px rgba(0, 0, 0, 0.55);
+    }
+
+    .theme-rosewood-onyx .hole-socket {
+      background: radial-gradient(circle at 38% 35%, #1c0708 0%, #2f0e10 62%, #4a181b 100%);
+      box-shadow:
+        inset 0 4px 8px rgba(0, 0, 0, 0.88),
+        inset 0 -1px 2px rgba(255, 190, 170, 0.18),
+        0 1px 1px rgba(255, 190, 170, 0.12);
+    }
+
+    .theme-rosewood-onyx .peg-marble {
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.85) 0%, rgba(210, 220, 235, 0.4) 14%, transparent 32%),
+        radial-gradient(circle at 68% 76%, rgba(160, 130, 110, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 42% 40%, #4b5263 0%, #232732 38%, #101218 74%, #040507 100%);
+      box-shadow:
+        0 8px 15px rgba(0, 0, 0, 0.75),
+        0 3px 5px rgba(0, 0, 0, 0.55),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.85),
+        inset 0 2px 4px rgba(255, 255, 255, 0.35);
+    }
+
+    /* =========================================================================
+       SOCKETS, MARBLES, AND INTERACTIVE STATES
+       ========================================================================= */
+    .cell-slot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hole-socket {
+      width: 82%;
+      height: 82%;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    /* Center hole subtle compass/star marker */
+    .hole-socket.is-center::after {
+      content: '';
+      position: absolute;
+      width: 24%;
+      height: 24%;
+      border-radius: 50%;
+      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      pointer-events: none;
+    }
+
+    /* Marble piece */
+    .peg-marble {
+      width: 90%;
+      height: 90%;
+      border-radius: 50%;
+      position: relative;
+      z-index: 3;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.2s ease;
+    }
+
+    .peg-marble.is-movable:hover {
+      transform: translateY(-4px) scale(1.06);
+      filter: brightness(1.08);
+    }
+
+    .peg-marble.is-selected {
+      transform: translateY(-6px) scale(1.1);
+      box-shadow:
+        0 14px 22px rgba(0, 0, 0, 0.72),
+        0 0 0 3px rgba(245, 208, 97, 0.9),
+        0 0 18px rgba(245, 208, 97, 0.55);
+    }
+
+    /* Subtle helper indicator for movable pegs */
+    .show-hints .peg-marble.is-movable::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(245, 208, 97, 0.5);
+      animation: pulse-soft 2.2s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    /* Valid jump destination ring */
+    .hole-socket.is-valid-target {
+      cursor: pointer;
+      box-shadow:
+        inset 0 4px 8px rgba(0, 0, 0, 0.8),
+        0 0 0 2.5px rgba(245, 208, 97, 0.95),
+        0 0 16px rgba(245, 208, 97, 0.65);
+      animation: target-pulse 1.5s infinite ease-in-out;
+    }
+
+    .hole-socket.is-valid-target::before {
+      content: '';
+      width: 34%;
+      height: 34%;
+      border-radius: 50%;
+      background: rgba(245, 208, 97, 0.75);
+      box-shadow: 0 0 10px rgba(245, 208, 97, 0.9);
+      pointer-events: none;
+    }
+
+    /* Last move highlight */
+    .hole-socket.is-last-from {
+      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.85), 0 0 0 1.5px rgba(245, 208, 97, 0.35);
+    }
+
+    .hole-socket.is-last-to .peg-marble {
+      box-shadow:
+        0 8px 15px rgba(0, 0, 0, 0.68),
+        0 0 0 2px rgba(245, 208, 97, 0.55);
+    }
+
+    /* Remote collaborator selection ring */
+    .remote-selection-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2.5px dashed;
+      pointer-events: none;
+      z-index: 4;
+      animation: spin-slow 9s linear infinite;
+    }
+
+    /* Captured marble sitting in the outer perimeter groove */
+    .captured-marble {
+      position: absolute;
+      width: 6.4%;
+      height: 6.4%;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+    }
+
+    /* Flying marble during jump animation */
+    .flying-marble {
+      position: fixed;
+      border-radius: 50%;
+      z-index: 9999;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.06); }
+    }
+
+    @keyframes target-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.3); border-radius: 999px; }
+  </style>
+</head>
+
+<body class="theme-walnut-jade selection:bg-amber-500/30 selection:text-amber-100">
+  <!-- =========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================= -->
+  <header class="w-full border-b border-amber-500/15 bg-black/35 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 p-[1.5px] shadow-lg shadow-amber-900/40 shrink-0">
+          <div class="w-full h-full rounded-full bg-[#161920] flex items-center justify-center">
+            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-emerald-300 to-emerald-700 shadow-inner"></span>
+          </div>
+        </div>
+        <div class="truncate">
+          <h1 id="ui-brand-title" class="text-base sm:text-lg font-bold tracking-wide text-amber-100 truncate">孔明棋 · 独立钻石</h1>
+          <p id="ui-brand-subtitle" class="text-[11px] sm:text-xs text-slate-400 truncate">典藏级桌面益智 · 实时多人协作</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Connection Badge + Language Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Connection Mode Pill -->
+        <button id="btn-open-multiplayer-top" type="button" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 transition">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="ui-connection-badge" class="text-slate-300">单人本地模式</span>
+        </button>
+
+        <!-- Language Switcher (ZH | EN) -->
+        <div class="flex items-center rounded-full bg-black/50 border border-amber-500/25 p-0.5 text-xs font-semibold">
+          <button id="btn-lang-zh" type="button" class="px-2.5 py-1 rounded-full transition-all bg-amber-500/90 text-slate-950">中文</button>
+          <button id="btn-lang-en" type="button" class="px-2.5 py-1 rounded-full transition-all text-slate-300 hover:text-white">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN RESPONSIVE WORKSPACE
+       ========================================================================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 lg:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- LEFT / CENTER COLUMN: LUXURY CIRCULAR BOARD & CONTROLS -->
+      <section class="lg:col-span-7 xl:col-span-8 flex flex-col items-center">
+
+        <!-- Live Online Players Bar (Visible when in a Multiplayer Room) -->
+        <div id="multiplayer-active-banner" class="hidden w-full max-w-[560px] mb-4 px-4 py-2.5 rounded-2xl studio-panel flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="ui-room-label" class="text-xs text-slate-400">房间号</span>
+            <span id="banner-room-code" class="font-mono font-bold text-sm tracking-widest text-amber-300">------</span>
+            <button id="btn-copy-room-banner" type="button" class="text-[11px] px-2 py-0.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/25 transition">复制</button>
+          </div>
+          <div id="banner-players-list" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+
+        <!-- Status Dashboard Strip -->
+        <div class="w-full max-w-[560px] grid grid-cols-3 gap-2.5 sm:gap-3 mb-5">
+          <div class="studio-panel rounded-2xl px-3 py-2.5 text-center">
+            <div id="ui-stat-pegs-label" class="text-[11px] uppercase tracking-wider text-slate-400">剩余棋子</div>
+            <div id="stat-pegs" class="text-xl sm:text-2xl font-bold text-amber-200 mt-0.5">32</div>
+          </div>
+          <div class="studio-panel rounded-2xl px-3 py-2.5 text-center">
+            <div id="ui-stat-moves-label" class="text-[11px] uppercase tracking-wider text-slate-400">已走步数</div>
+            <div id="stat-moves" class="text-xl sm:text-2xl font-bold text-slate-100 mt-0.5">0</div>
+          </div>
+          <div class="studio-panel rounded-2xl px-3 py-2.5 text-center">
+            <div id="ui-stat-time-label" class="text-[11px] uppercase tracking-wider text-slate-400">用时</div>
+            <div id="stat-time" class="text-xl sm:text-2xl font-bold font-mono text-slate-100 mt-0.5">00:00</div>
+          </div>
+        </div>
+
+        <!-- Circular Luxury Board Centerpiece -->
+        <div class="relative flex items-center justify-center my-1">
+          <div id="board-stage" class="board-stage">
+            <div class="board-groove"></div>
+            <div class="board-inlay-ring"></div>
+            <!-- Captured marbles resting in outer circular groove -->
+            <div id="captured-ring" class="captured-ring"></div>
+            <!-- 7x7 Interactive Board Grid -->
+            <div id="board-grid" class="board-grid"></div>
+          </div>
+        </div>
+
+        <!-- Game State Banner (Playing / Victory / Stuck) -->
+        <div id="game-state-bar" class="w-full max-w-[560px] mt-5 px-4 py-2.5 rounded-2xl studio-panel flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="game-state-icon" class="text-lg">✦</span>
+            <span id="game-state-text" class="text-xs sm:text-sm text-slate-200 truncate">点击任意可移动的棋子，跳过相邻棋子落入空位。</span>
+          </div>
+          <span id="game-state-pill" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">进行中</span>
+        </div>
+
+        <!-- Action Controls Bar -->
+        <div class="w-full max-w-[560px] mt-3.5 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+          <button id="btn-undo" type="button" class="px-3.5 py-2.5 rounded-xl studio-panel hover:border-amber-400/45 text-xs sm:text-sm font-medium text-slate-100 flex items-center gap-1.5 transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+            <span>↩</span><span id="ui-btn-undo">撤销</span>
+          </button>
+          <button id="btn-redo" type="button" class="px-3.5 py-2.5 rounded-xl studio-panel hover:border-amber-400/45 text-xs sm:text-sm font-medium text-slate-100 flex items-center gap-1.5 transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+            <span>↪</span><span id="ui-btn-redo">重做</span>
+          </button>
+          <button id="btn-restart" type="button" class="px-3.5 py-2.5 rounded-xl studio-panel hover:border-amber-400/45 text-xs sm:text-sm font-medium text-amber-200 flex items-center gap-1.5 transition active:scale-95">
+            <span>↻</span><span id="ui-btn-restart">重新开始</span>
+          </button>
+          <button id="btn-hints" type="button" class="px-3.5 py-2.5 rounded-xl studio-panel hover:border-amber-400/45 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5 transition active:scale-95">
+            <span>◎</span><span id="ui-btn-hints">可走提示</span>
+          </button>
+          <button id="btn-sound" type="button" class="px-3.5 py-2.5 rounded-xl studio-panel hover:border-amber-400/45 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5 transition active:scale-95">
+            <span id="sound-icon">🔊</span><span id="ui-btn-sound">音效</span>
+          </button>
+          <button id="btn-rules" type="button" class="px-3.5 py-2.5 rounded-xl studio-panel hover:border-amber-400/45 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5 transition active:scale-95">
+            <span>?</span><span id="ui-btn-rules">规则与策略</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: MATERIAL THEMES, BOARD VARIANTS & MULTIPLAYER ROOM -->
+      <aside class="lg:col-span-5 xl:col-span-4 space-y-5">
+
+        <!-- Multiplayer Collaboration Panel -->
+        <div class="studio-panel rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-3.5">
+            <h2 id="ui-mp-title" class="text-sm font-semibold tracking-wide text-amber-200 flex items-center gap-2">
+              <span>❖</span><span>多人协作房间</span>
+            </h2>
+            <span id="ui-mp-status-tag" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10">本地单人</span>
+          </div>
+
+          <!-- Nickname Input -->
+          <div class="mb-3.5">
+            <label id="ui-nickname-label" for="input-nickname" class="block text-xs text-slate-400 mb-1.5">你的昵称</label>
+            <input id="input-nickname" type="text" maxlength="16" class="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 focus:border-amber-400/60 focus:outline-none text-sm text-slate-100 placeholder-slate-500" />
+          </div>
+
+          <!-- Lobby View (Not in a room) -->
+          <div id="mp-lobby-view" class="space-y-3">
+            <button id="btn-create-room" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-semibold text-sm shadow-lg shadow-amber-900/30 transition active:scale-[0.99]">
+              <span id="ui-btn-create-room">创建协作房间</span>
+            </button>
+
+            <div class="flex items-center gap-2">
+              <input id="input-room-code" type="text" maxlength="6" placeholder="输入 6 位房间号" class="flex-1 px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 focus:border-amber-400/60 focus:outline-none text-sm font-mono uppercase tracking-widest text-amber-200 placeholder-slate-500" />
+              <button id="btn-join-room" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-medium text-slate-100 transition active:scale-95">
+                <span id="ui-btn-join-room">加入</span>
+              </button>
+            </div>
+            <p id="ui-mp-desc" class="text-[11px] leading-relaxed text-slate-400">创建房间并将 6 位房间号分享给好友，即可在同一棋盘上实时同步走棋、撤销与切换棋型。</p>
+          </div>
+
+          <!-- Active Room View -->
+          <div id="mp-room-view" class="hidden space-y-3.5">
+            <div class="p-3 rounded-2xl bg-black/40 border border-amber-500/20 flex items-center justify-between gap-2">
+              <div>
+                <div id="ui-current-room-label" class="text-[11px] text-slate-400">当前房间号</div>
+                <div id="panel-room-code" class="text-lg font-mono font-bold tracking-[0.2em] text-amber-300">------</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-copy-room-panel" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 text-xs font-medium border border-amber-500/25 transition">复制</button>
+                <button id="btn-leave-room" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 text-xs font-medium border border-rose-500/25 transition">离开</button>
+              </div>
+            </div>
+
+            <!-- Online Participants -->
+            <div>
+              <div id="ui-online-players-label" class="text-xs text-slate-400 mb-2">在线协作者</div>
+              <div id="panel-players-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Live Activity Feed -->
+            <div>
+              <div id="ui-activity-label" class="text-xs text-slate-400 mb-2">实时动态</div>
+              <div id="activity-feed" class="max-h-36 overflow-y-auto space-y-1.5 pr-1 text-xs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Luxury Material Theme Selector -->
+        <div class="studio-panel rounded-3xl p-5">
+          <h2 id="ui-theme-title" class="text-sm font-semibold tracking-wide text-amber-200 mb-3.5 flex items-center gap-2">
+            <span>◈</span><span>棋盘与棋子材质</span>
+          </h2>
+          <div class="grid grid-cols-1 gap-2.5">
+            <button data-theme="walnut-jade" type="button" class="theme-card w-full p-3 rounded-2xl border border-amber-400/50 bg-amber-500/10 flex items-center justify-between text-left transition hover:bg-white/5">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full border border-amber-400/40 flex items-center justify-center shrink-0" style="background: radial-gradient(circle at 35% 30%, #5b3822, #24130a);">
+                  <span class="w-4 h-4 rounded-full" style="background: radial-gradient(circle at 30% 25%, #fff, #10b981 45%, #022c22);"></span>
+                </div>
+                <div>
+                  <div id="ui-theme-1-name" class="text-sm font-medium text-amber-100">御制胡桃木 · 翡翠</div>
+                  <div id="ui-theme-1-sub" class="text-[11px] text-slate-400">深雕胡桃木纹与润透青玉弹珠</div>
+                </div>
+              </div>
+              <span class="theme-check text-amber-300 text-sm">✓</span>
+            </button>
+
+            <button data-theme="obsidian-pearl" type="button" class="theme-card w-full p-3 rounded-2xl border border-white/10 bg-black/25 flex items-center justify-between text-left transition hover:bg-white/5">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full border border-amber-300/35 flex items-center justify-center shrink-0" style="background: radial-gradient(circle at 35% 30%, #2f3542, #101318);">
+                  <span class="w-4 h-4 rounded-full" style="background: radial-gradient(circle at 30% 25%, #fff, #ebe3d0 55%, #6d614d);"></span>
+                </div>
+                <div>
+                  <div id="ui-theme-2-name" class="text-sm font-medium text-slate-100">黑曜石纹 · 象牙珍珠</div>
+                  <div id="ui-theme-2-sub" class="text-[11px] text-slate-400">冷峻石纹嵌金线与温润珍珠球</div>
+                </div>
+              </div>
+              <span class="theme-check text-amber-300 text-sm hidden">✓</span>
+            </button>
+
+            <button data-theme="rosewood-onyx" type="button" class="theme-card w-full p-3 rounded-2xl border border-white/10 bg-black/25 flex items-center justify-between text-left transition hover:bg-white/5">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full border border-amber-300/30 flex items-center justify-center shrink-0" style="background: radial-gradient(circle at 35% 30%, #6e2626, #2c0c0e);">
+                  <span class="w-4 h-4 rounded-full" style="background: radial-gradient(circle at 30% 25%, #fff, #232732 45%, #040507);"></span>
+                </div>
+                <div>
+                  <div id="ui-theme-3-name" class="text-sm font-medium text-slate-100">红酸枝木 · 黑玛瑙</div>
+                  <div id="ui-theme-3-sub" class="text-[11px] text-slate-400">古典红木漆面与抛光墨玉棋子</div>
+                </div>
+              </div>
+              <span class="theme-check text-amber-300 text-sm hidden">✓</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Board Variant Selector -->
+        <div class="studio-panel rounded-3xl p-5">
+          <h2 id="ui-variant-title" class="text-sm font-semibold tracking-wide text-amber-200 mb-3.5 flex items-center gap-2">
+            <span>❖</span><span>棋盘变体</span>
+          </h2>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-variant="english" type="button" class="variant-btn px-2.5 py-2.5 rounded-xl border border-amber-400/50 bg-amber-500/15 text-center transition">
+              <div id="ui-var-english" class="text-xs font-semibold text-amber-100">英式 33 孔</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Classic</div>
+            </button>
+            <button data-variant="european" type="button" class="variant-btn px-2.5 py-2.5 rounded-xl border border-white/10 bg-black/25 text-center transition hover:bg-white/5">
+              <div id="ui-var-european" class="text-xs font-semibold text-slate-200">欧式 37 孔</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">European</div>
+            </button>
+            <button data-variant="diamond" type="button" class="variant-btn px-2.5 py-2.5 rounded-xl border border-white/10 bg-black/25 text-center transition hover:bg-white/5">
+              <div id="ui-var-diamond" class="text-xs font-semibold text-slate-200">迷你菱形</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Practice</div>
+            </button>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       RULES & STRATEGY MODAL
+       ========================================================================= -->
+  <div id="modal-rules" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="studio-panel rounded-3xl max-w-lg w-full p-6 border border-amber-500/30 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="ui-rules-modal-title" class="text-lg font-bold text-amber-200">规则与核心策略</h3>
+        <button id="btn-close-rules" type="button" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300">✕</button>
+      </div>
+      <div id="ui-rules-modal-body" class="space-y-3 text-sm text-slate-300 leading-relaxed"></div>
+      <div class="mt-6 flex justify-end">
+        <button id="btn-close-rules-ok" type="button" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       VICTORY / STUCK MODAL
+       ========================================================================= -->
+  <div id="modal-result" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="studio-panel rounded-3xl max-w-md w-full p-6 text-center border border-amber-500/35 shadow-2xl">
+      <div id="result-icon" class="text-4xl mb-3">👑</div>
+      <h3 id="result-title" class="text-xl font-bold text-amber-200 mb-2">完美通关！</h3>
+      <p id="result-desc" class="text-sm text-slate-300 mb-5 leading-relaxed"></p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="btn-result-undo" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-100 text-sm font-medium transition">撤销一步</button>
+        <button id="btn-result-restart" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-sm font-semibold transition">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
+
+  <!-- =========================================================================
+       APPLICATION SCRIPT (FIREBASE + GAME ENGINE + AUDIO + I18N)
+       ========================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =========================================================================
+       1. BILINGUAL LOCALIZATION DICTIONARY (ZH / EN)
+       ========================================================================= */
+    const I18N = {
+      zh: {
+        brandTitle: "孔明棋 · 独立钻石",
+        brandSubtitle: "典藏级桌面益智 · 实时多人协作",
+        localMode: "单人本地模式",
+        syncedRoom: "实时协作房间",
+        statPegs: "剩余棋子",
+        statMoves: "已走步数",
+        statTime: "用时",
+        btnUndo: "撤销",
+        btnRedo: "重做",
+        btnRestart: "重新开始",
+        btnHints: "可走提示",
+        btnSound: "音效",
+        btnRules: "规则与策略",
+        mpTitle: "多人协作房间",
+        mpStatusLocal: "本地单人",
+        mpStatusLive: "实时同步中",
+        nicknameLabel: "你的昵称",
+        btnCreateRoom: "创建协作房间",
+        roomCodePlaceholder: "输入 6 位房间号",
+        btnJoinRoom: "加入",
+        mpDesc: "创建房间并将 6 位房间号分享给好友，即可在同一棋盘上实时同步走棋、撤销与切换棋型。",
+        currentRoomLabel: "当前房间号",
+        roomLabelShort: "房间号",
+        copyBtn: "复制",
+        leaveBtn: "离开",
+        onlinePlayersLabel: "在线协作者",
+        activityLabel: "实时动态",
+        themeTitle: "棋盘与棋子材质",
+        theme1Name: "御制胡桃木 · 翡翠",
+        theme1Sub: "深雕胡桃木纹与润透青玉弹珠",
+        theme2Name: "黑曜石纹 · 象牙珍珠",
+        theme2Sub: "冷峻石纹嵌金线与温润珍珠球",
+        theme3Name: "红酸枝木 · 黑玛瑙",
+        theme3Sub: "古典红木漆面与抛光墨玉棋子",
+        variantTitle: "棋盘变体",
+        varEnglish: "英式 33 孔",
+        varEuropean: "欧式 37 孔",
+        varDiamond: "迷你菱形",
+        statePlaying: "进行中",
+        statePerfect: "完美通关",
+        stateVictory: "通关成功",
+        stateStuck: "无路可走",
+        hintDefault: "点击任意可移动的棋子，跳过相邻棋子落入空位。",
+        hintSelected: "点击发光的金色空位完成跳跃。",
+        hintPerfect: "仅剩 1 颗棋子且正好位于中心，大师级表现！",
+        hintVictory: "棋盘仅剩最后一颗棋子，恭喜通关！",
+        hintStuck: "当前已无合法跳跃，可点击“撤销”回退或重新开始。",
+        rulesModalTitle: "规则与核心策略",
+        rulesModalOk: "知道了",
+        rulesBody: `
+          <p><strong class="text-amber-200">基本规则：</strong>只能横向或纵向跳跃（不可斜跳）。选中一颗棋子，跳过相邻的另一颗棋子并落入其后方的空位，被跳过的棋子将被移出棋盘并收入外圈凹槽。</p>
+          <p><strong class="text-amber-200">通关目标：</strong>不断跳跃吃子，直到棋盘上<strong>只剩 1 颗棋子</strong>。如果最后这颗棋子正好停在棋盘正中心，即为最高荣誉“完美通关”。</p>
+          <p><strong class="text-amber-200">核心策略：</strong>遵循“由外向内”原则，优先清理四个突出翼的棋子，将其聚拢为 L 型或 3×2 矩形进行局部连跳消除，切忌在角落留下孤立棋子。</p>
+          <p><strong class="text-amber-200">欧式 37 孔提示：</strong>欧式棋盘若正中心留空在数学上无解，因此本游戏默认采用可解的偏心开局。</p>
+        `,
+        resultPerfectTitle: "完美通关！",
+        resultPerfectDesc: "最后一颗棋子精准落于正中心！你已彻底掌握孔明棋的精髓。",
+        resultVictoryTitle: "恭喜通关！",
+        resultVictoryDesc: "棋盘上仅剩最后 1 颗棋子！下次可以挑战让它停在正中心。",
+        resultStuckTitle: "棋局已锁死",
+        resultStuckDesc: "剩余 {pegs} 颗棋子，但已没有可执行的合法跳跃。可以撤销几步继续尝试。",
+        btnResultUndo: "撤销一步",
+        btnResultRestart: "再来一局",
+        toastCopied: "房间号已复制到剪贴板",
+        toastRoomCreated: "已创建协作房间：{code}",
+        toastRoomJoined: "已加入协作房间：{code}",
+        toastRoomLeft: "已离开房间，返回单人本地模式",
+        toastRoomNotFound: "未找到该房间，请检查房间号",
+        toastInvalidCode: "请输入有效的 6 位房间号",
+        toastFirebaseUnavailable: "云端协作服务暂不可用，当前为本地单人模式",
+        actMove: "{actor} 移动了 ({r1},{c1}) → ({r2},{c2})",
+        actUndo: "{actor} 撤销了一步",
+        actRedo: "{actor} 重做了一步",
+        actRestart: "{actor} 重新开始了棋局",
+        actVariant: "{actor} 切换为 {variant}",
+        actJoin: "{actor} 加入了房间",
+        youSuffix: " (我)"
+      },
+      en: {
+        brandTitle: "Imperial Peg Solitaire",
+        brandSubtitle: "Luxury Tabletop Puzzle · Real-Time Co-op",
+        localMode: "Local Solo Mode",
+        syncedRoom: "Live Synced Room",
+        statPegs: "Pegs Left",
+        statMoves: "Moves",
+        statTime: "Time",
+        btnUndo: "Undo",
+        btnRedo: "Redo",
+        btnRestart: "Restart",
+        btnHints: "Hints",
+        btnSound: "Sound",
+        btnRules: "Rules & Tips",
+        mpTitle: "Multiplayer Room",
+        mpStatusLocal: "Solo Mode",
+        mpStatusLive: "Live Synced",
+        nicknameLabel: "Display Nickname",
+        btnCreateRoom: "Create Co-op Room",
+        roomCodePlaceholder: "6-char Room Code",
+        btnJoinRoom: "Join",
+        mpDesc: "Create a room and share the 6-character code so friends can collaboratively move, undo, and solve the same board in real time.",
+        currentRoomLabel: "Current Room Code",
+        roomLabelShort: "Room",
+        copyBtn: "Copy",
+        leaveBtn: "Leave",
+        onlinePlayersLabel: "Online Collaborators",
+        activityLabel: "Live Activity",
+        themeTitle: "Craftsmanship & Materials",
+        theme1Name: "Imperial Walnut & Jade",
+        theme1Sub: "Carved dark walnut with translucent jade",
+        theme2Name: "Obsidian Marble & Pearl",
+        theme2Sub: "Veined dark stone with luminous pearl",
+        theme3Name: "Rosewood & Obsidian",
+        theme3Sub: "Warm mahogany with polished onyx",
+        variantTitle: "Board Variant",
+        varEnglish: "English 33",
+        varEuropean: "European 37",
+        varDiamond: "Mini Diamond",
+        statePlaying: "Playing",
+        statePerfect: "Perfect Victory",
+        stateVictory: "Victory",
+        stateStuck: "No Moves Left",
+        hintDefault: "Select any movable peg to jump orthogonally over an adjacent peg.",
+        hintSelected: "Click a glowing golden socket to complete the jump.",
+        hintPerfect: "1 peg remaining right in the center — Masterpiece!",
+        hintVictory: "Only 1 peg remaining on the board. Well done!",
+        hintStuck: "No valid moves left. Undo a step or restart to try again.",
+        rulesModalTitle: "Rules & Core Strategy",
+        rulesModalOk: "Got it",
+        rulesBody: `
+          <p><strong class="text-amber-200">How to Play:</strong> Jump orthogonally (horizontally or vertically, never diagonally) over an adjacent peg into an empty hole. The jumped peg is removed and placed into the outer perimeter groove.</p>
+          <p><strong class="text-amber-200">Objective:</strong> Finish with only <strong>1 peg remaining</strong>. Ending with that final peg in the exact center earns a Perfect Victory.</p>
+          <p><strong class="text-amber-200">Strategy:</strong> Work from the outside in. Clear the four outer arms first by forming 4-peg L-shapes and 3×2 blocks, and avoid leaving isolated pegs in the corners.</p>
+          <p><strong class="text-amber-200">European 37 Note:</strong> Starting with the center empty on a 37-hole European board is mathematically unsolvable, so this board opens with a solvable offset hole.</p>
+        `,
+        resultPerfectTitle: "Perfect Victory!",
+        resultPerfectDesc: "The final marble rests in the exact center of the board. Truly masterful!",
+        resultVictoryTitle: "Victory!",
+        resultVictoryDesc: "Only 1 marble remains! Challenge yourself to finish in the center next time.",
+        resultStuckTitle: "Board Locked",
+        resultStuckDesc: "{pegs} pegs remain with no valid jumps available. Undo a few moves or start fresh.",
+        btnResultUndo: "Undo Move",
+        btnResultRestart: "Play Again",
+        toastCopied: "Room code copied to clipboard",
+        toastRoomCreated: "Created co-op room: {code}",
+        toastRoomJoined: "Joined co-op room: {code}",
+        toastRoomLeft: "Left room — returned to local solo mode",
+        toastRoomNotFound: "Room not found. Please check the code.",
+        toastInvalidCode: "Please enter a valid 6-character room code",
+        toastFirebaseUnavailable: "Cloud sync unavailable — playing in local mode",
+        actMove: "{actor} moved ({r1},{c1}) → ({r2},{c2})",
+        actUndo: "{actor} undid a move",
+        actRedo: "{actor} redid a move",
+        actRestart: "{actor} restarted the board",
+        actVariant: "{actor} switched to {variant}",
+        actJoin: "{actor} joined the room",
+        youSuffix: " (You)"
+      }
+    };
+
+    /* =========================================================================
+       2. BOARD VARIANTS DEFINITION (-1: invalid, 0: empty hole, 1: peg)
+       ========================================================================= */
+    const BOARD_TEMPLATES = {
+      english: {
+        center: [3, 3],
+        grid: [
+          [-1, -1,  1,  1,  1, -1, -1],
+          [-1, -1,  1,  1,  1, -1, -1],
+          [ 1,  1,  1,  1,  1,  1,  1],
+          [ 1,  1,  1,  0,  1,  1,  1],
+          [ 1,  1,  1,  1,  1,  1,  1],
+          [-1, -1,  1,  1,  1, -1, -1],
+          [-1, -1,  1,  1,  1, -1, -1]
+        ]
+      },
+      european: {
+        center: [3, 3],
+        grid: [
+          [-1, -1,  1,  1,  1, -1, -1],
+          [-1,  1,  1,  1,  1,  1, -1],
+          [ 1,  1,  1,  0,  1,  1,  1],
+          [ 1,  1,  1,  1,  1,  1,  1],
+          [ 1,  1,  1,  1,  1,  1,  1],
+          [-1,  1,  1,  1,  1,  1, -1],
+          [-1, -1,  1,  1,  1, -1, -1]
+        ]
+      },
+      diamond: {
+        center: [3, 3],
+        grid: [
+          [-1, -1, -1, -1, -1, -1, -1],
+          [-1, -1, -1,  1, -1, -1, -1],
+          [-1, -1,  1,  1,  1, -1, -1],
+          [-1,  1,  1,  0,  1,  1, -1],
+          [-1, -1,  1,  1,  1, -1, -1],
+          [-1, -1, -1,  1, -1, -1, -1],
+          [-1, -1, -1, -1, -1, -1, -1]
+        ]
+      }
+    };
+
+    const PLAYER_COLORS = ["#f59e0b", "#38bdf8", "#a78bfa", "#fb7185", "#34d399", "#f472b6"];
+
+    /* =========================================================================
+       3. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      lang: "zh",
+      theme: "walnut-jade",
+      variant: "english",
+      board: [],
+      history: [],
+      redoStack: [],
+      selected: null,
+      lastMove: null,
+      capturedCount: 0,
+      moveCount: 0,
+      showHints: false,
+      soundEnabled: true,
+      timerSeconds: 0,
+      timerInterval: null,
+      isAnimating: false,
+      resultModalShown: false,
+
+      // Multiplayer state
+      firebaseReady: false,
+      currentUser: null,
+      userColor: PLAYER_COLORS[Math.floor(Math.random() * PLAYER_COLORS.length)],
+      nickname: "",
+      roomCode: null,
+      roomUnsubscribe: null,
+      heartbeatInterval: null,
+      remotePlayers: {},
+      activityLog: []
+    };
+
+    let db = null;
+    let auth = null;
+    const appId = typeof __app_id !== "undefined" ? __app_id : "peg-solitaire-luxury";
+
+    /* =========================================================================
+       4. WEB AUDIO API TACTILE SOUND SYNTHESIZER
+       ========================================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      playSelect() {
+        if (!state.soundEnabled) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.045);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      }
+
+      playJumpAndCapture() {
+        if (!state.soundEnabled) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Warm wood thock
+        const osc1 = this.ctx.createOscillator();
+        const gain1 = this.ctx.createGain();
+        osc1.type = "triangle";
+        osc1.frequency.setValueAtTime(210, now);
+        osc1.frequency.exponentialRampToValueAtTime(85, now + 0.09);
+        gain1.gain.setValueAtTime(0.18, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc1.connect(gain1);
+        gain1.connect(this.ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.11);
+
+        // Crisp jade/marble clink slightly delayed
+        const osc2 = this.ctx.createOscillator();
+        const gain2 = this.ctx.createGain();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(1680, now + 0.04);
+        osc2.frequency.exponentialRampToValueAtTime(1240, now + 0.14);
+        gain2.gain.setValueAtTime(0.001, now);
+        gain2.gain.setValueAtTime(0.09, now + 0.04);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc2.connect(gain2);
+        gain2.connect(this.ctx.destination);
+        osc2.start(now + 0.04);
+        osc2.stop(now + 0.16);
+      }
+
+      playVictory() {
+        if (!state.soundEnabled) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+          gain.gain.linearRampToValueAtTime(0.11, now + idx * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.55);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.6);
+        });
+      }
+
+      playStuck() {
+        if (!state.soundEnabled) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.25);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /* =========================================================================
+       5. CORE GAME LOGIC HELPERS
+       ========================================================================= */
+    function cloneGrid(grid) {
+      return grid.map(row => [...row]);
+    }
+
+    function countPegs(grid) {
+      let count = 0;
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 7; c++) {
+          if (grid[r][c] === 1) count++;
+        }
+      }
+      return count;
+    }
+
+    function getValidTargetsForPeg(grid, r, c) {
+      if (grid[r][c] !== 1) return [];
+      const dirs = [[-2, 0], [2, 0], [0, -2], [0, 2]];
+      const targets = [];
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr;
+        const nc = c + dc;
+        const mr = r + dr / 2;
+        const mc = c + dc / 2;
+        if (nr >= 0 && nr < 7 && nc >= 0 && nc < 7) {
+          if (grid[mr][mc] === 1 && grid[nr][nc] === 0) {
+            targets.push({ r: nr, c: nc, overR: mr, overC: mc });
+          }
+        }
+      }
+      return targets;
+    }
+
+    function getAllMovablePegs(grid) {
+      const movable = new Set();
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 7; c++) {
+          if (grid[r][c] === 1 && getValidTargetsForPeg(grid, r, c).length > 0) {
+            movable.add(`${r},${c}`);
+          }
+        }
+      }
+      return movable;
+    }
+
+    function evaluateGameStatus(grid) {
+      const pegs = countPegs(grid);
+      if (pegs === 1) {
+        const [cr, cc] = BOARD_TEMPLATES[state.variant].center;
+        return grid[cr][cc] === 1 ? "perfect" : "victory";
+      }
+      if (getAllMovablePegs(grid).size === 0) {
+        return "stuck";
+      }
+      return "playing";
+    }
+
+    function initLocalBoard(variant = state.variant) {
+      state.variant = variant;
+      state.board = cloneGrid(BOARD_TEMPLATES[variant].grid);
+      state.history = [];
+      state.redoStack = [];
+      state.selected = null;
+      state.lastMove = null;
+      state.capturedCount = 0;
+      state.moveCount = 0;
+      state.resultModalShown = false;
+      resetTimer();
+    }
+
+    /* =========================================================================
+       6. TIMER MANAGEMENT
+       ========================================================================= */
+    function startTimer() {
+      if (state.timerInterval) return;
+      state.timerInterval = setInterval(() => {
+        if (evaluateGameStatus(state.board) === "playing") {
+          state.timerSeconds++;
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      state.timerSeconds = 0;
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, "0");
+      const secs = String(state.timerSeconds % 60).padStart(2, "0");
+      document.getElementById("stat-time").textContent = `${mins}:${secs}`;
+    }
+
+    /* =========================================================================
+       7. TOAST & CLIPBOARD UTILITIES
+       ========================================================================= */
+    function showToast(message) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "px-4 py-2 rounded-full bg-slate-900/95 border border-amber-400/40 text-amber-100 text-xs font-medium shadow-xl transition-all duration-300 opacity-0 translate-y-2";
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove("opacity-0", "translate-y-2");
+      });
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(I18N[state.lang].toastCopied);
+      } catch (err) {
+        console.error("Clipboard copy failed:", err);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    /* =========================================================================
+       8. RENDERING BOARD, CAPTURED GROOVE & UI
+       ========================================================================= */
+    function renderBoard() {
+      const gridEl = document.getElementById("board-grid");
+      gridEl.innerHTML = "";
+      gridEl.classList.toggle("show-hints", state.showHints);
+
+      const movableSet = getAllMovablePegs(state.board);
+      const validTargets = state.selected
+        ? getValidTargetsForPeg(state.board, state.selected[0], state.selected[1])
+        : [];
+      const [centerR, centerC] = BOARD_TEMPLATES[state.variant].center;
+
+      // Map remote players' selected pegs for collaborative dashed ring cues
+      const remoteSelectedMap = new Map();
+      if (state.roomCode && state.currentUser) {
+        const now = Date.now();
+        Object.entries(state.remotePlayers).forEach(([uid, p]) => {
+          if (uid !== state.currentUser.uid && p.selected && (now - (p.lastSeen || 0) < 45000)) {
+            remoteSelectedMap.set(`${p.selected[0]},${p.selected[1]}`, p.color || "#38bdf8");
+          }
+        });
+      }
+
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 7; c++) {
+          const cellVal = state.board[r][c];
+          const slot = document.createElement("div");
+          slot.className = "cell-slot";
+          slot.dataset.r = r;
+          slot.dataset.c = c;
+
+          if (cellVal === -1) {
+            gridEl.appendChild(slot);
+            continue;
+          }
+
+          const socket = document.createElement("div");
+          socket.className = "hole-socket";
+          socket.dataset.r = r;
+          socket.dataset.c = c;
+
+          if (r === centerR && c === centerC) {
+            socket.classList.add("is-center");
+          }
+
+          if (state.lastMove) {
+            if (state.lastMove.from[0] === r && state.lastMove.from[1] === c) {
+              socket.classList.add("is-last-from");
+            }
+            if (state.lastMove.to[0] === r && state.lastMove.to[1] === c) {
+              socket.classList.add("is-last-to");
+            }
+          }
+
+          const isTarget = validTargets.some(t => t.r === r && t.c === c);
+          if (isTarget) {
+            socket.classList.add("is-valid-target");
+            socket.addEventListener("click", () => handleTargetClick(r, c));
+          }
+
+          if (cellVal === 1) {
+            const peg = document.createElement("div");
+            peg.className = "peg-marble";
+            if (movableSet.has(`${r},${c}`)) {
+              peg.classList.add("is-movable");
+            }
+            if (state.selected && state.selected[0] === r && state.selected[1] === c) {
+              peg.classList.add("is-selected");
+            }
+            peg.addEventListener("click", (e) => {
+              e.stopPropagation();
+              handlePegClick(r, c);
+            });
+            socket.appendChild(peg);
+
+            // Remote collaborator selection ring
+            const remoteColor = remoteSelectedMap.get(`${r},${c}`);
+            if (remoteColor) {
+              const ring = document.createElement("div");
+              ring.className = "remote-selection-ring";
+              ring.style.borderColor = remoteColor;
+              socket.appendChild(ring);
+            }
+          }
+
+          slot.appendChild(socket);
+          gridEl.appendChild(slot);
+        }
+      }
+
+      renderCapturedGroove();
+      updateDashboardAndState();
+    }
+
+    function renderCapturedGroove() {
+      const ring = document.getElementById("captured-ring");
+      ring.innerHTML = "";
+      const maxGrooveSlots = 36;
+      const count = Math.min(state.capturedCount, maxGrooveSlots);
+      const radiusPercent = 43.2;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (i / maxGrooveSlots) * Math.PI * 2 - Math.PI / 2;
+        const x = 50 + radiusPercent * Math.cos(angle);
+        const y = 50 + radiusPercent * Math.sin(angle);
+
+        const marble = document.createElement("div");
+        marble.className = "captured-marble peg-marble";
+        marble.style.left = `${x}%`;
+        marble.style.top = `${y}%`;
+        ring.appendChild(marble);
+      }
+    }
+
+    function updateDashboardAndState() {
+      const t = I18N[state.lang];
+      const pegsLeft = countPegs(state.board);
+      document.getElementById("stat-pegs").textContent = pegsLeft;
+      document.getElementById("stat-moves").textContent = state.moveCount;
+
+      document.getElementById("btn-undo").disabled = state.history.length === 0;
+      document.getElementById("btn-redo").disabled = state.redoStack.length === 0;
+
+      const status = evaluateGameStatus(state.board);
+      const pill = document.getElementById("game-state-pill");
+      const text = document.getElementById("game-state-text");
+      const icon = document.getElementById("game-state-icon");
+
+      if (status === "perfect") {
+        icon.textContent = "👑";
+        text.textContent = t.hintPerfect;
+        pill.textContent = t.statePerfect;
+        pill.className = "shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40";
+        if (!state.resultModalShown) {
+          state.resultModalShown = true;
+          sound.playVictory();
+          openResultModal("perfect", pegsLeft);
+        }
+      } else if (status === "victory") {
+        icon.textContent = "🏆";
+        text.textContent = t.hintVictory;
+        pill.textContent = t.stateVictory;
+        pill.className = "shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+        if (!state.resultModalShown) {
+          state.resultModalShown = true;
+          sound.playVictory();
+          openResultModal("victory", pegsLeft);
+        }
+      } else if (status === "stuck") {
+        icon.textContent = "⚠";
+        text.textContent = t.hintStuck;
+        pill.textContent = t.stateStuck;
+        pill.className = "shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/40";
+        if (!state.resultModalShown) {
+          state.resultModalShown = true;
+          sound.playStuck();
+          openResultModal("stuck", pegsLeft);
+        }
+      } else {
+        icon.textContent = "✦";
+        text.textContent = state.selected ? t.hintSelected : t.hintDefault;
+        pill.textContent = t.statePlaying;
+        pill.className = "shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25";
+      }
+    }
+
+    function openResultModal(type, pegsLeft) {
+      const t = I18N[state.lang];
+      const modal = document.getElementById("modal-result");
+      const icon = document.getElementById("result-icon");
+      const title = document.getElementById("result-title");
+      const desc = document.getElementById("result-desc");
+
+      if (type === "perfect") {
+        icon.textContent = "👑";
+        title.textContent = t.resultPerfectTitle;
+        desc.textContent = t.resultPerfectDesc;
+      } else if (type === "victory") {
+        icon.textContent = "🏆";
+        title.textContent = t.resultVictoryTitle;
+        desc.textContent = t.resultVictoryDesc;
+      } else {
+        icon.textContent = "♟";
+        title.textContent = t.resultStuckTitle;
+        desc.textContent = t.resultStuckDesc.replace("{pegs}", pegsLeft);
+      }
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    /* =========================================================================
+       9. INTERACTIVE MOVE & LEAP ANIMATION
+       ========================================================================= */
+    function handlePegClick(r, c) {
+      if (state.isAnimating) return;
+
+      // Deselect if clicking the already selected peg
+      if (state.selected && state.selected[0] === r && state.selected[1] === c) {
+        state.selected = null;
+        syncSelectionToRoom(null);
+        renderBoard();
+        return;
+      }
+
+      const targets = getValidTargetsForPeg(state.board, r, c);
+      if (targets.length === 0) return;
+
+      sound.playSelect();
+      state.selected = [r, c];
+      syncSelectionToRoom([r, c]);
+      renderBoard();
+    }
+
+    function handleTargetClick(toR, toC) {
+      if (state.isAnimating || !state.selected) return;
+      const [fromR, fromC] = state.selected;
+      const targets = getValidTargetsForPeg(state.board, fromR, fromC);
+      const match = targets.find(t => t.r === toR && t.c === toC);
+      if (!match) return;
+
+      executeJumpWithAnimation(fromR, fromC, match.overR, match.overC, toR, toC);
+    }
+
+    function executeJumpWithAnimation(fromR, fromC, overR, overC, toR, toC) {
+      state.isAnimating = true;
+      startTimer();
+
+      const fromSocket = document.querySelector(`.hole-socket[data-r="${fromR}"][data-c="${fromC}"]`);
+      const toSocket = document.querySelector(`.hole-socket[data-r="${toR}"][data-c="${toC}"]`);
+
+      if (fromSocket && toSocket) {
+        const fromRect = fromSocket.getBoundingClientRect();
+        const toRect = toSocket.getBoundingClientRect();
+        const fromPeg = fromSocket.querySelector(".peg-marble");
+        if (fromPeg) fromPeg.style.opacity = "0";
+
+        const flyer = document.createElement("div");
+        flyer.className = "flying-marble peg-marble";
+        const size = fromRect.width * 0.9;
+        flyer.style.width = `${size}px`;
+        flyer.style.height = `${size}px`;
+        flyer.style.left = `${fromRect.left + (fromRect.width - size) / 2}px`;
+        flyer.style.top = `${fromRect.top + (fromRect.height - size) / 2}px`;
+        document.body.appendChild(flyer);
+
+        const dx = toRect.left - fromRect.left;
+        const dy = toRect.top - fromRect.top;
+
+        flyer.animate([
+          { transform: "translate(0px, 0px) scale(1.08)", boxShadow: "0 14px 24px rgba(0,0,0,0.65)" },
+          { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 18}px) scale(1.22)`, boxShadow: "0 26px 36px rgba(0,0,0,0.5)" },
+          { transform: `translate(${dx}px, ${dy}px) scale(1)`, boxShadow: "0 8px 14px rgba(0,0,0,0.65)" }
+        ], {
+          duration: 240,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)"
+        }).onfinish = () => {
+          flyer.remove();
+          commitMove(fromR, fromC, overR, overC, toR, toC);
+          state.isAnimating = false;
+        };
+      } else {
+        commitMove(fromR, fromC, overR, overC, toR, toC);
+        state.isAnimating = false;
+      }
+    }
+
+    function commitMove(fromR, fromC, overR, overC, toR, toC) {
+      sound.playJumpAndCapture();
+
+      // Save snapshot for undo
+      state.history.push({
+        board: cloneGrid(state.board),
+        capturedCount: state.capturedCount,
+        moveCount: state.moveCount,
+        lastMove: state.lastMove
+      });
+      state.redoStack = [];
+
+      state.board[fromR][fromC] = 0;
+      state.board[overR][overC] = 0;
+      state.board[toR][toC] = 1;
+      state.capturedCount++;
+      state.moveCount++;
+      state.selected = null;
+      state.resultModalShown = false;
+      state.lastMove = {
+        from: [fromR, fromC],
+        over: [overR, overC],
+        to: [toR, toC],
+        by: state.nickname,
+        color: state.userColor,
+        ts: Date.now()
+      };
+
+      renderBoard();
+      pushRoomUpdate("move", { r1: fromR + 1, c1: fromC + 1, r2: toR + 1, c2: toC + 1 });
+    }
+
+    function handleUndo() {
+      if (state.history.length === 0 || state.isAnimating) return;
+      state.redoStack.push({
+        board: cloneGrid(state.board),
+        capturedCount: state.capturedCount,
+        moveCount: state.moveCount,
+        lastMove: state.lastMove
+      });
+      const prev = state.history.pop();
+      state.board = prev.board;
+      state.capturedCount = prev.capturedCount;
+      state.moveCount = prev.moveCount;
+      state.lastMove = prev.lastMove;
+      state.selected = null;
+      state.resultModalShown = false;
+      sound.playSelect();
+      renderBoard();
+      pushRoomUpdate("undo");
+    }
+
+    function handleRedo() {
+      if (state.redoStack.length === 0 || state.isAnimating) return;
+      state.history.push({
+        board: cloneGrid(state.board),
+        capturedCount: state.capturedCount,
+        moveCount: state.moveCount,
+        lastMove: state.lastMove
+      });
+      const next = state.redoStack.pop();
+      state.board = next.board;
+      state.capturedCount = next.capturedCount;
+      state.moveCount = next.moveCount;
+      state.lastMove = next.lastMove;
+      state.selected = null;
+      state.resultModalShown = false;
+      sound.playSelect();
+      renderBoard();
+      pushRoomUpdate("redo");
+    }
+
+    function handleRestart() {
+      initLocalBoard(state.variant);
+      sound.playSelect();
+      renderBoard();
+      pushRoomUpdate("restart");
+    }
+
+    function handleVariantChange(newVariant) {
+      if (newVariant === state.variant) return;
+      initLocalBoard(newVariant);
+      updateVariantButtons();
+      sound.playSelect();
+      renderBoard();
+      pushRoomUpdate("variant", { variant: newVariant });
+    }
+
+    /* =========================================================================
+       10. FIREBASE REAL-TIME MULTIPLAYER COLLABORATION
+       ========================================================================= */
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === "undefined" || !__firebase_config) {
+          return;
+        }
+        const config = typeof __firebase_config === "string"
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+
+        const app = initializeApp(config);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        state.currentUser = auth.currentUser;
+        state.firebaseReady = Boolean(state.currentUser);
+      } catch (err) {
+        console.warn("Firebase initialization skipped or failed:", err);
+        state.firebaseReady = false;
+      }
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function getRoomDocRef(code) {
+      return doc(db, "artifacts", appId, "public", "data", "peg_rooms", code);
+    }
+
+    async function createRoom() {
+      if (!state.firebaseReady || !state.currentUser) {
+        showToast(I18N[state.lang].toastFirebaseUnavailable);
+        return;
+      }
+
+      const code = generateRoomCode();
+      const roomRef = getRoomDocRef(code);
+      const uid = state.currentUser.uid;
+      const now = Date.now();
+
+      const initialActivity = [{
+        id: `${now}-${uid}`,
+        type: "join",
+        actor: state.nickname,
+        color: state.userColor,
+        ts: now
+      }];
+
+      try {
+        await setDoc(roomRef, {
+          variant: state.variant,
+          boardJson: JSON.stringify(state.board),
+          historyJson: JSON.stringify(state.history.slice(-25)),
+          redoJson: JSON.stringify(state.redoStack.slice(-25)),
+          capturedCount: state.capturedCount,
+          moveCount: state.moveCount,
+          lastMove: state.lastMove,
+          activityLog: initialActivity,
+          players: {
+            [uid]: {
+              nickname: state.nickname,
+              color: state.userColor,
+              lastSeen: now,
+              selected: null
+            }
+          },
+          updatedAt: now
+        });
+
+        subscribeToRoom(code);
+        showToast(I18N[state.lang].toastRoomCreated.replace("{code}", code));
+      } catch (err) {
+        console.error("Failed to create room:", err);
+        showToast(I18N[state.lang].toastFirebaseUnavailable);
+      }
+    }
+
+    async function joinRoom(rawCode) {
+      if (!state.firebaseReady || !state.currentUser) {
+        showToast(I18N[state.lang].toastFirebaseUnavailable);
+        return;
+      }
+
+      const code = rawCode.trim().toUpperCase();
+      if (code.length !== 6) {
+        showToast(I18N[state.lang].toastInvalidCode);
+        return;
+      }
+
+      const roomRef = getRoomDocRef(code);
+      try {
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          showToast(I18N[state.lang].toastRoomNotFound);
+          return;
+        }
+
+        const uid = state.currentUser.uid;
+        const now = Date.now();
+        const data = snap.data();
+        const nextLog = [
+          { id: `${now}-${uid}`, type: "join", actor: state.nickname, color: state.userColor, ts: now },
+          ...(data.activityLog || [])
+        ].slice(0, 14);
+
+        await updateDoc(roomRef, {
+          [`players.${uid}`]: {
+            nickname: state.nickname,
+            color: state.userColor,
+            lastSeen: now,
+            selected: null
+          },
+          activityLog: nextLog,
+          updatedAt: now
+        });
+
+        subscribeToRoom(code);
+        showToast(I18N[state.lang].toastRoomJoined.replace("{code}", code));
+      } catch (err) {
+        console.error("Failed to join room:", err);
+        showToast(I18N[state.lang].toastFirebaseUnavailable);
+      }
+    }
+
+    function subscribeToRoom(code) {
+      if (state.roomUnsubscribe) state.roomUnsubscribe();
+      if (state.heartbeatInterval) clearInterval(state.heartbeatInterval);
+
+      state.roomCode = code;
+      updateMultiplayerUI();
+
+      const roomRef = getRoomDocRef(code);
+      state.roomUnsubscribe = onSnapshot(roomRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+
+        if (data.variant && BOARD_TEMPLATES[data.variant]) {
+          state.variant = data.variant;
+          updateVariantButtons();
+        }
+        if (data.boardJson) {
+          state.board = JSON.parse(data.boardJson);
+        }
+        if (data.historyJson) {
+          state.history = JSON.parse(data.historyJson);
+        }
+        if (data.redoJson) {
+          state.redoStack = JSON.parse(data.redoJson);
+        }
+
+        state.capturedCount = data.capturedCount ?? 0;
+        state.moveCount = data.moveCount ?? 0;
+        state.lastMove = data.lastMove || null;
+        state.remotePlayers = data.players || {};
+        state.activityLog = data.activityLog || [];
+
+        renderBoard();
+        renderParticipantsAndActivity();
+      }, (error) => {
+        console.error("Room snapshot error:", error);
+      });
+
+      // Presence heartbeat every 15 seconds
+      state.heartbeatInterval = setInterval(() => {
+        if (!state.roomCode || !state.currentUser) return;
+        updateDoc(getRoomDocRef(state.roomCode), {
+          [`players.${state.currentUser.uid}.lastSeen`]: Date.now(),
+          [`players.${state.currentUser.uid}.nickname`]: state.nickname
+        }).catch(() => {});
+      }, 15000);
+    }
+
+    async function leaveRoom() {
+      if (state.roomCode && state.currentUser && db) {
+        try {
+          await updateDoc(getRoomDocRef(state.roomCode), {
+            [`players.${state.currentUser.uid}`]: deleteField()
+          });
+        } catch (err) {
+          console.warn("Presence cleanup skipped:", err);
+        }
+      }
+      if (state.roomUnsubscribe) {
+        state.roomUnsubscribe();
+        state.roomUnsubscribe = null;
+      }
+      if (state.heartbeatInterval) {
+        clearInterval(state.heartbeatInterval);
+        state.heartbeatInterval = null;
+      }
+
+      state.roomCode = null;
+      state.remotePlayers = {};
+      state.activityLog = [];
+      updateMultiplayerUI();
+      renderBoard();
+      showToast(I18N[state.lang].toastRoomLeft);
+    }
+
+    async function pushRoomUpdate(actionType, details = {}) {
+      if (!state.roomCode || !state.currentUser || !db) return;
+      const now = Date.now();
+      const uid = state.currentUser.uid;
+      const newEntry = {
+        id: `${now}-${uid}`,
+        type: actionType,
+        actor: state.nickname,
+        color: state.userColor,
+        details,
+        ts: now
+      };
+      const updatedLog = [newEntry, ...state.activityLog].slice(0, 14);
+
+      try {
+        await updateDoc(getRoomDocRef(state.roomCode), {
+          variant: state.variant,
+          boardJson: JSON.stringify(state.board),
+          historyJson: JSON.stringify(state.history.slice(-25)),
+          redoJson: JSON.stringify(state.redoStack.slice(-25)),
+          capturedCount: state.capturedCount,
+          moveCount: state.moveCount,
+          lastMove: state.lastMove,
+          activityLog: updatedLog,
+          [`players.${uid}.selected`]: null,
+          [`players.${uid}.lastSeen`]: now,
+          updatedAt: now
+        });
+      } catch (err) {
+        console.error("Failed to sync room update:", err);
+      }
+    }
+
+    function syncSelectionToRoom(selectedCoords) {
+      if (!state.roomCode || !state.currentUser || !db) return;
+      updateDoc(getRoomDocRef(state.roomCode), {
+        [`players.${state.currentUser.uid}.selected`]: selectedCoords,
+        [`players.${state.currentUser.uid}.lastSeen`]: Date.now()
+      }).catch(() => {});
+    }
+
+    function updateMultiplayerUI() {
+      const t = I18N[state.lang];
+      const inRoom = Boolean(state.roomCode);
+
+      document.getElementById("mp-lobby-view").classList.toggle("hidden", inRoom);
+      document.getElementById("mp-room-view").classList.toggle("hidden", !inRoom);
+      document.getElementById("multiplayer-active-banner").classList.toggle("hidden", !inRoom);
+
+      const dot = document.getElementById("status-dot");
+      const badge = document.getElementById("ui-connection-badge");
+      const tag = document.getElementById("ui-mp-status-tag");
+
+      if (inRoom) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        badge.textContent = `${t.syncedRoom} · ${state.roomCode}`;
+        tag.textContent = t.mpStatusLive;
+        tag.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+        document.getElementById("panel-room-code").textContent = state.roomCode;
+        document.getElementById("banner-room-code").textContent = state.roomCode;
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-slate-400";
+        badge.textContent = t.localMode;
+        tag.textContent = t.mpStatusLocal;
+        tag.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10";
+      }
+    }
+
+    function renderParticipantsAndActivity() {
+      const t = I18N[state.lang];
+      const now = Date.now();
+      const activePlayers = Object.entries(state.remotePlayers)
+        .filter(([, p]) => now - (p.lastSeen || 0) < 60000);
+
+      const renderBadges = (containerId) => {
+        const el = document.getElementById(containerId);
+        el.innerHTML = "";
+        activePlayers.forEach(([uid, p]) => {
+          const isMe = state.currentUser && uid === state.currentUser.uid;
+          const chip = document.createElement("span");
+          chip.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/5 border border-white/10 text-slate-200";
+          chip.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${p.color || "#f59e0b"}"></span><span>${escapeHtml(p.nickname || "Player")}${isMe ? t.youSuffix : ""}</span>`;
+          el.appendChild(chip);
+        });
+      };
+
+      renderBadges("panel-players-list");
+      renderBadges("banner-players-list");
+
+      const feedEl = document.getElementById("activity-feed");
+      feedEl.innerHTML = "";
+      state.activityLog.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "flex items-start gap-2 text-slate-300 bg-black/25 px-2.5 py-1.5 rounded-lg border border-white/5";
+        let msg = "";
+        const d = item.details || {};
+        if (item.type === "move") {
+          msg = t.actMove.replace("{actor}", item.actor).replace("{r1}", d.r1).replace("{c1}", d.c1).replace("{r2}", d.r2).replace("{c2}", d.c2);
+        } else if (item.type === "undo") {
+          msg = t.actUndo.replace("{actor}", item.actor);
+        } else if (item.type === "redo") {
+          msg = t.actRedo.replace("{actor}", item.actor);
+        } else if (item.type === "restart") {
+          msg = t.actRestart.replace("{actor}", item.actor);
+        } else if (item.type === "variant") {
+          const varName = d.variant === "european" ? t.varEuropean : d.variant === "diamond" ? t.varDiamond : t.varEnglish;
+          msg = t.actVariant.replace("{actor}", item.actor).replace("{variant}", varName);
+        } else {
+          msg = t.actJoin.replace("{actor}", item.actor);
+        }
+        row.innerHTML = `<span class="w-2 h-2 rounded-full mt-1 shrink-0" style="background:${item.color || "#f59e0b"}"></span><span>${escapeHtml(msg)}</span>`;
+        feedEl.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    /* =========================================================================
+       11. THEME, VARIANT & LANGUAGE UI SYNC
+       ========================================================================= */
+    function applyTheme(themeKey) {
+      state.theme = themeKey;
+      document.body.classList.remove("theme-walnut-jade", "theme-obsidian-pearl", "theme-rosewood-onyx");
+      document.body.classList.add(`theme-${themeKey}`);
+
+      document.querySelectorAll(".theme-card").forEach(card => {
+        const active = card.dataset.theme === themeKey;
+        card.classList.toggle("border-amber-400/50", active);
+        card.classList.toggle("bg-amber-500/10", active);
+        card.classList.toggle("border-white/10", !active);
+        card.classList.toggle("bg-black/25", !active);
+        card.querySelector(".theme-check").classList.toggle("hidden", !active);
+      });
+    }
+
+    function updateVariantButtons() {
+      document.querySelectorAll(".variant-btn").forEach(btn => {
+        const active = btn.dataset.variant === state.variant;
+        btn.classList.toggle("border-amber-400/50", active);
+        btn.classList.toggle("bg-amber-500/15", active);
+        btn.classList.toggle("border-white/10", !active);
+        btn.classList.toggle("bg-black/25", !active);
+      });
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      const t = I18N[lang];
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setText("ui-brand-title", t.brandTitle);
+      setText("ui-brand-subtitle", t.brandSubtitle);
+      setText("ui-stat-pegs-label", t.statPegs);
+      setText("ui-stat-moves-label", t.statMoves);
+      setText("ui-stat-time-label", t.statTime);
+      setText("ui-btn-undo", t.btnUndo);
+      setText("ui-btn-redo", t.btnRedo);
+      setText("ui-btn-restart", t.btnRestart);
+      setText("ui-btn-hints", t.btnHints);
+      setText("ui-btn-sound", t.btnSound);
+      setText("ui-btn-rules", t.btnRules);
+      setText("ui-mp-title", t.mpTitle);
+      setText("ui-nickname-label", t.nicknameLabel);
+      setText("ui-btn-create-room", t.btnCreateRoom);
+      setText("ui-btn-join-room", t.btnJoinRoom);
+      setText("ui-mp-desc", t.mpDesc);
+      setText("ui-current-room-label", t.currentRoomLabel);
+      setText("ui-room-label", t.roomLabelShort);
+      setText("btn-copy-room-banner", t.copyBtn);
+      setText("btn-copy-room-panel", t.copyBtn);
+      setText("btn-leave-room", t.leaveBtn);
+      setText("ui-online-players-label", t.onlinePlayersLabel);
+      setText("ui-activity-label", t.activityLabel);
+      setText("ui-theme-title", t.themeTitle);
+      setText("ui-theme-1-name", t.theme1Name);
+      setText("ui-theme-1-sub", t.theme1Sub);
+      setText("ui-theme-2-name", t.theme2Name);
+      setText("ui-theme-2-sub", t.theme2Sub);
+      setText("ui-theme-3-name", t.theme3Name);
+      setText("ui-theme-3-sub", t.theme3Sub);
+      setText("ui-variant-title", t.variantTitle);
+      setText("ui-var-english", t.varEnglish);
+      setText("ui-var-european", t.varEuropean);
+      setText("ui-var-diamond", t.varDiamond);
+      setText("ui-rules-modal-title", t.rulesModalTitle);
+      setText("btn-close-rules-ok", t.rulesModalOk);
+      setText("btn-result-undo", t.btnResultUndo);
+      setText("btn-result-restart", t.btnResultRestart);
+
+      document.getElementById("ui-rules-modal-body").innerHTML = t.rulesBody;
+      document.getElementById("input-room-code").placeholder = t.roomCodePlaceholder;
+
+      // Toggle button visual styles
+      const btnZh = document.getElementById("btn-lang-zh");
+      const btnEn = document.getElementById("btn-lang-en");
+      if (lang === "zh") {
+        btnZh.className = "px-2.5 py-1 rounded-full transition-all bg-amber-500/90 text-slate-950";
+        btnEn.className = "px-2.5 py-1 rounded-full transition-all text-slate-300 hover:text-white";
+      } else {
+        btnEn.className = "px-2.5 py-1 rounded-full transition-all bg-amber-500/90 text-slate-950";
+        btnZh.className = "px-2.5 py-1 rounded-full transition-all text-slate-300 hover:text-white";
+      }
+
+      updateMultiplayerUI();
+      updateDashboardAndState();
+      if (state.roomCode) renderParticipantsAndActivity();
+    }
+
+    /* =========================================================================
+       12. EVENT LISTENERS & INITIALIZATION
+       ========================================================================= */
+    function bindEvents() {
+      document.getElementById("btn-lang-zh").addEventListener("click", () => applyLanguage("zh"));
+      document.getElementById("btn-lang-en").addEventListener("click", () => applyLanguage("en"));
+
+      document.getElementById("btn-undo").addEventListener("click", handleUndo);
+      document.getElementById("btn-redo").addEventListener("click", handleRedo);
+      document.getElementById("btn-restart").addEventListener("click", handleRestart);
+
+      document.getElementById("btn-hints").addEventListener("click", () => {
+        state.showHints = !state.showHints;
+        document.getElementById("btn-hints").classList.toggle("border-amber-400/60", state.showHints);
+        document.getElementById("btn-hints").classList.toggle("text-amber-200", state.showHints);
+        renderBoard();
+      });
+
+      document.getElementById("btn-sound").addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById("sound-icon").textContent = state.soundEnabled ? "🔊" : "🔇";
+      });
+
+      // Rules Modal
+      const rulesModal = document.getElementById("modal-rules");
+      const closeRules = () => {
+        rulesModal.classList.add("hidden");
+        rulesModal.classList.remove("flex");
+      };
+      document.getElementById("btn-rules").addEventListener("click", () => {
+        rulesModal.classList.remove("hidden");
+        rulesModal.classList.add("flex");
+      });
+      document.getElementById("btn-close-rules").addEventListener("click", closeRules);
+      document.getElementById("btn-close-rules-ok").addEventListener("click", closeRules);
+
+      // Result Modal
+      const resultModal = document.getElementById("modal-result");
+      const closeResult = () => {
+        resultModal.classList.add("hidden");
+        resultModal.classList.remove("flex");
+      };
+      document.getElementById("btn-result-undo").addEventListener("click", () => {
+        closeResult();
+        handleUndo();
+      });
+      document.getElementById("btn-result-restart").addEventListener("click", () => {
+        closeResult();
+        handleRestart();
+      });
+
+      // Theme selector
+      document.querySelectorAll(".theme-card").forEach(card => {
+        card.addEventListener("click", () => applyTheme(card.dataset.theme));
+      });
+
+      // Variant selector
+      document.querySelectorAll(".variant-btn").forEach(btn => {
+        btn.addEventListener("click", () => handleVariantChange(btn.dataset.variant));
+      });
+
+      // Multiplayer controls
+      const nickInput = document.getElementById("input-nickname");
+      nickInput.addEventListener("input", () => {
+        state.nickname = nickInput.value.trim() || "Player";
+      });
+
+      document.getElementById("btn-create-room").addEventListener("click", createRoom);
+      document.getElementById("btn-join-room").addEventListener("click", () => {
+        joinRoom(document.getElementById("input-room-code").value);
+      });
+      document.getElementById("btn-leave-room").addEventListener("click", leaveRoom);
+      document.getElementById("btn-copy-room-panel").addEventListener("click", () => {
+        if (state.roomCode) copyTextToClipboard(state.roomCode);
+      });
+      document.getElementById("btn-copy-room-banner").addEventListener("click", () => {
+        if (state.roomCode) copyTextToClipboard(state.roomCode);
+      });
+    }
+
+    window.addEventListener("load", async () => {
+      const randomNum = Math.floor(100 + Math.random() * 900);
+      state.nickname = `Player-${randomNum}`;
+      document.getElementById("input-nickname").value = state.nickname;
+
+      initLocalBoard("english");
+      bindEvents();
+      applyTheme("walnut-jade");
+      updateVariantButtons();
+      applyLanguage("zh");
+      renderBoard();
+
+      await initFirebase();
+    });
+  </script>
+</body>
+</html>

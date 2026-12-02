@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imperial Tabletop Pavilion | 典藏桌游馆</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel & Playfair Display for luxury display, Inter for clean UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       LUXURY PARLOR DESIGN TOKENS & AMBIENT BACKGROUND
+       ========================================================================= */
+    :root {
+      --bg-obsidian: #0f0d0b;
+      --gold-primary: #d4af37;
+      --gold-muted: #c8a258;
+      --ivory-text: #f3ede2;
+      --jade-accent: #10b981;
+      --font-display: 'Cinzel', 'Playfair Display', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(168, 124, 58, 0.16) 0%, rgba(15, 13, 11, 0) 68%),
+        radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.05) 0%, transparent 45%),
+        radial-gradient(circle at 15% 75%, rgba(200, 162, 88, 0.06) 0%, transparent 50%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 235, 200, 0.012) 0px,
+          rgba(255, 235, 200, 0.012) 1px,
+          transparent 1px,
+          transparent 14px
+        );
+      color: var(--ivory-text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* =========================================================================
+       LUXURY GAME CARD STYLING & SHIMMER HOVER EFFECTS
+       ========================================================================= */
+    .game-card {
+      position: relative;
+      background: linear-gradient(155deg, rgba(32, 27, 23, 0.88) 0%, rgba(18, 15, 13, 0.96) 100%);
+      border: 1px solid rgba(200, 162, 88, 0.16);
+      box-shadow:
+        0 18px 36px -12px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(243, 237, 226, 0.06);
+      transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+      overflow: hidden;
+    }
+
+    /* Subtle diagonal champagne shimmer sweep on hover */
+    .game-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 25%,
+        rgba(212, 175, 55, 0.08) 48%,
+        rgba(243, 237, 226, 0.12) 50%,
+        rgba(212, 175, 55, 0.06) 52%,
+        transparent 75%
+      );
+      transform: translateX(-120%);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .game-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(212, 175, 55, 0.52);
+      box-shadow:
+        0 26px 48px -14px rgba(0, 0, 0, 0.85),
+        0 0 24px -4px rgba(212, 175, 55, 0.16),
+        inset 0 1px 0 rgba(243, 237, 226, 0.14);
+    }
+
+    .game-card:hover::before {
+      transform: translateX(120%);
+    }
+
+    /* Featured live card subtle emerald-gold aura */
+    .game-card.is-live {
+      border-color: rgba(212, 175, 55, 0.32);
+    }
+
+    .game-card.is-live:hover {
+      border-color: rgba(212, 175, 55, 0.72);
+      box-shadow:
+        0 28px 52px -14px rgba(0, 0, 0, 0.88),
+        0 0 28px -4px rgba(16, 185, 129, 0.2),
+        0 0 18px -6px rgba(212, 175, 55, 0.28);
+    }
+
+    /* Artwork pedestal inside each card */
+    .emblem-stage {
+      background: radial-gradient(circle at 50% 42%, rgba(200, 162, 88, 0.09) 0%, rgba(12, 10, 8, 0.65) 72%);
+      border-bottom: 1px solid rgba(200, 162, 88, 0.1);
+    }
+
+    .game-card:hover .emblem-svg {
+      transform: scale(1.06);
+    }
+
+    .emblem-svg {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Arrow glide on hover */
+    .enter-arrow {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .game-card:hover .enter-arrow {
+      transform: translateX(4px);
+    }
+
+    /* Filter pills */
+    .filter-pill {
+      transition: all 0.25s ease;
+    }
+
+    .filter-pill.is-active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(168, 124, 58, 0.16));
+      border-color: rgba(212, 175, 55, 0.65);
+      color: #f7e6b5;
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.15);
+    }
+
+    /* Subtle fade-in for filtered cards */
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-animate {
+      animation: cardReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+
+<body class="selection:bg-amber-500/30 selection:text-amber-100 flex flex-col">
+
+  <!-- =========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================= -->
+  <header class="w-full sticky top-0 z-40 border-b border-[#c8a258]/15 bg-[#0f0d0b]/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-4">
+      <!-- Brand Emblem & Title -->
+      <a href="index.html" class="flex items-center gap-3 group min-w-0">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#e6c773] via-[#c8a258] to-[#7a5a24] p-[1.5px] shadow-lg shadow-black/60 shrink-0">
+          <div class="w-full h-full rounded-full bg-[#15120f] flex items-center justify-center">
+            <svg class="w-4 h-4 text-[#d4af37]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="rgba(212,175,55,0.22)" />
+              <circle cx="12" cy="12" r="2.2" fill="#10b981" stroke="none" />
+            </svg>
+          </div>
+        </div>
+        <div class="truncate">
+          <div id="nav-brand-title" class="font-display text-sm sm:text-base font-semibold tracking-wider text-[#f3ede2] group-hover:text-[#e6c773] transition-colors truncate">
+            典藏桌游馆
+          </div>
+          <div id="nav-brand-sub" class="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#a69882] truncate">
+            IMPERIAL TABLETOP PAVILION
+          </div>
+        </div>
+      </a>
+
+      <!-- Right Controls: Live Collection Tag + Bilingual Switcher -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1a1612]/90 border border-[#c8a258]/20 text-xs text-[#cfc3ae]">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="nav-status-summary">1 款已上线 · 8 款典藏计划</span>
+        </div>
+
+        <!-- Bilingual Toggle (ZH | EN) -->
+        <div class="flex items-center rounded-full bg-[#181411] border border-[#c8a258]/30 p-0.5 text-xs font-semibold shadow-inner" role="group" aria-label="Language Switcher">
+          <button id="btn-lang-zh" type="button" class="px-3 py-1 rounded-full transition-all">中文</button>
+          <button id="btn-lang-en" type="button" class="px-3 py-1 rounded-full transition-all">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       HERO SECTION
+       ========================================================================= -->
+  <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto text-center">
+      <!-- Decorative Kicker -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1c1713]/90 border border-[#c8a258]/25 text-[11px] sm:text-xs tracking-[0.18em] uppercase text-[#d4af37] mb-5">
+        <span>✦</span>
+        <span id="hero-kicker">经典棋牌与东方雅弈合集</span>
+        <span>✦</span>
+      </div>
+
+      <h1 id="hero-title" class="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-wide text-[#f3ede2] leading-tight">
+        雅弈桌游典藏馆
+      </h1>
+
+      <p id="hero-subtitle" class="mt-4 text-sm sm:text-base text-[#b5a894] max-w-2xl mx-auto leading-relaxed font-light">
+        甄选八款历久弥新的经典棋类、桌游与麻将竞技。以胡桃木纹、黑曜石与青玉质感重塑桌面仪式感，点击任意游戏卡片即可步入对局。
+      </p>
+
+      <!-- Fine Gold Divider -->
+      <div class="mt-7 flex items-center justify-center gap-3">
+        <span class="h-[1px] w-16 sm:w-24 bg-gradient-to-r from-transparent to-[#c8a258]/50"></span>
+        <span class="w-1.5 h-1.5 rotate-45 bg-[#d4af37]/80"></span>
+        <span class="h-[1px] w-16 sm:w-24 bg-gradient-to-l from-transparent to-[#c8a258]/50"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       CATEGORY FILTER BAR & GAME COUNT
+       ========================================================================= -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
+      <!-- Category Pills -->
+      <div id="filter-bar" class="flex flex-wrap items-center gap-2">
+        <button data-category="all" type="button" class="filter-pill is-active px-4 py-2 rounded-full text-xs sm:text-sm font-medium border border-[#c8a258]/20 bg-[#181411]/80 text-[#c9bca6] hover:text-[#f3ede2] hover:border-[#c8a258]/45">
+          <span id="filter-label-all">全部</span>
+        </button>
+        <button data-category="chess" type="button" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium border border-[#c8a258]/20 bg-[#181411]/80 text-[#c9bca6] hover:text-[#f3ede2] hover:border-[#c8a258]/45">
+          <span id="filter-label-chess">棋类博弈</span>
+        </button>
+        <button data-category="tabletop" type="button" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium border border-[#c8a258]/20 bg-[#181411]/80 text-[#c9bca6] hover:text-[#f3ede2] hover:border-[#c8a258]/45">
+          <span id="filter-label-tabletop">经典桌游</span>
+        </button>
+        <button data-category="mahjong" type="button" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium border border-[#c8a258]/20 bg-[#181411]/80 text-[#c9bca6] hover:text-[#f3ede2] hover:border-[#c8a258]/45">
+          <span id="filter-label-mahjong">麻将竞技</span>
+        </button>
+      </div>
+
+      <!-- Subtle Game Count Indicator -->
+      <div id="game-count-indicator" class="text-xs sm:text-sm text-[#9c8e78] tracking-wide">
+        共显示 8 款游戏
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         EIGHT GAME CARDS GRID (LINKS ONLY)
+         ======================================================================= -->
+    <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+      <!-- Cards are dynamically rendered here from GAME_CATALOG -->
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       UNDERSTATED LUXURY FOOTER
+       ========================================================================= -->
+  <footer class="w-full border-t border-[#c8a258]/12 bg-[#0b0908]/90 py-7 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8a7d69]">
+      <div class="flex items-center gap-2">
+        <span class="text-[#d4af37]">❖</span>
+        <span id="footer-brand">典藏桌游馆 · 经典棋牌与桌游合集</span>
+      </div>
+      <div id="footer-note" class="text-center sm:text-right">
+        所有入口均已预留标准独立页面链接，可随时扩展上线。
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       APPLICATION SCRIPT (I18N, SVG EMBLEMS, FILTERING & RENDERING)
+       ========================================================================= -->
+  <script>
+    /**
+     * Bilingual dictionary for all static UI strings.
+     * Defaults to Simplified Chinese ('zh') and supports instant switching to English ('en').
+     */
+    const I18N = {
+      zh: {
+        pageTitle: "典藏桌游馆 | Imperial Tabletop Pavilion",
+        navBrandTitle: "典藏桌游馆",
+        navBrandSub: "IMPERIAL TABLETOP PAVILION",
+        navStatusSummary: "1 款已上线 · 8 款典藏计划",
+        heroKicker: "经典棋牌与东方雅弈合集",
+        heroTitle: "雅弈桌游典藏馆",
+        heroSubtitle: "甄选八款历久弥新的经典棋类、桌游与麻将竞技。以胡桃木纹、黑曜石与青玉质感重塑桌面仪式感，点击任意游戏卡片即可步入对局。",
+        filterAll: "全部",
+        filterChess: "棋类博弈",
+        filterTabletop: "经典桌游",
+        filterMahjong: "麻将竞技",
+        countShowing: "共显示 {count} 款游戏",
+        statusLive: "已上线",
+        statusPlanned: "筹备中",
+        enterAction: "进入",
+        previewLink: "查看入口",
+        footerBrand: "典藏桌游馆 · 经典棋牌与桌游合集",
+        footerNote: "所有入口均已预留标准独立页面链接，可随时扩展上线。"
+      },
+      en: {
+        pageTitle: "Imperial Tabletop Pavilion | Classic Board & Mahjong Collection",
+        navBrandTitle: "Imperial Pavilion",
+        navBrandSub: "CURATED TABLETOP PARLOR",
+        navStatusSummary: "1 Live · 8 Curated Classics",
+        heroKicker: "TIMELESS STRATEGY & TABLETOP COLLECTION",
+        heroTitle: "Imperial Tabletop Pavilion",
+        heroSubtitle: "A curated parlor of eight enduring board, chess, and Mahjong classics crafted in warm walnut, obsidian, jade, and champagne gold. Select any card to enter.",
+        filterAll: "All",
+        filterChess: "Chess & Strategy",
+        filterTabletop: "Classic Tabletop",
+        filterMahjong: "Mahjong",
+        countShowing: "Showing {count} games",
+        statusLive: "Live",
+        statusPlanned: "Planned",
+        enterAction: "Enter",
+        previewLink: "Open Link",
+        footerBrand: "Imperial Tabletop Pavilion · Classic Parlor Collection",
+        footerNote: "Each card links directly to its dedicated standalone game page."
+      }
+    };
+
+    /**
+     * Bespoke minimalist luxury inline SVG emblems for each of the 8 games.
+     */
+    const GAME_EMBLEMS = {
+      peg_solitaire: `
+        <svg class="emblem-svg w-24 h-24" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="jadeOrb" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#a7f3d0"/>
+              <stop offset="45%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#064e3b"/>
+            </radialGradient>
+            <radialGradient id="goldOrb" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#fef3c7"/>
+              <stop offset="50%" stop-color="#d4af37"/>
+              <stop offset="100%" stop-color="#785315"/>
+            </radialGradient>
+          </defs>
+          <!-- Outer circular walnut-gold rim -->
+          <circle cx="60" cy="60" r="50" fill="#1b1511" stroke="#c8a258" stroke-width="1.5" stroke-opacity="0.55"/>
+          <circle cx="60" cy="60" r="43" stroke="#d4af37" stroke-width="0.8" stroke-dasharray="2 3" stroke-opacity="0.4"/>
+          <!-- 33-hole cross silhouette with jade and gold pegs -->
+          <g fill="url(#jadeOrb)">
+            <circle cx="48" cy="24" r="4.2"/><circle cx="60" cy="24" r="4.2"/><circle cx="72" cy="24" r="4.2"/>
+            <circle cx="48" cy="36" r="4.2"/><circle cx="60" cy="36" r="4.2"/><circle cx="72" cy="36" r="4.2"/>
+            <circle cx="24" cy="48" r="4.2"/><circle cx="36" cy="48" r="4.2"/><circle cx="48" cy="48" r="4.2"/><circle cx="60" cy="48" r="4.2"/><circle cx="72" cy="48" r="4.2"/><circle cx="84" cy="48" r="4.2"/><circle cx="96" cy="48" r="4.2"/>
+            <circle cx="24" cy="60" r="4.2"/><circle cx="36" cy="60" r="4.2"/><circle cx="48" cy="60" r="4.2"/><circle cx="72" cy="60" r="4.2"/><circle cx="84" cy="60" r="4.2"/><circle cx="96" cy="60" r="4.2"/>
+            <circle cx="24" cy="72" r="4.2"/><circle cx="36" cy="72" r="4.2"/><circle cx="48" cy="72" r="4.2"/><circle cx="60" cy="72" r="4.2"/><circle cx="72" cy="72" r="4.2"/><circle cx="84" cy="72" r="4.2"/><circle cx="96" cy="72" r="4.2"/>
+            <circle cx="48" cy="84" r="4.2"/><circle cx="60" cy="84" r="4.2"/><circle cx="72" cy="84" r="4.2"/>
+            <circle cx="48" cy="96" r="4.2"/><circle cx="60" cy="96" r="4.2"/><circle cx="72" cy="96" r="4.2"/>
+          </g>
+          <!-- Center golden socket ring -->
+          <circle cx="60" cy="60" r="5" fill="#0d0a08" stroke="url(#goldOrb)" stroke-width="1.8"/>
+        </svg>
+      `,
+      gomoku: `
+        <svg class="emblem-svg w-24 h-24" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="obsidianStone" cx="32%" cy="28%" r="70%">
+              <stop offset="0%" stop-color="#6b7280"/>
+              <stop offset="35%" stop-color="#1f242d"/>
+              <stop offset="100%" stop-color="#07080a"/>
+            </radialGradient>
+            <radialGradient id="ivoryStone" cx="32%" cy="28%" r="70%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#ece3d0"/>
+              <stop offset="100%" stop-color="#9e8e74"/>
+            </radialGradient>
+          </defs>
+          <!-- Fine wooden grid -->
+          <g stroke="#c8a258" stroke-opacity="0.38" stroke-width="1.2">
+            <line x1="20" y1="24" x2="100" y2="24"/><line x1="20" y1="42" x2="100" y2="42"/>
+            <line x1="20" y1="60" x2="100" y2="60"/><line x1="20" y1="78" x2="100" y2="78"/>
+            <line x1="20" y1="96" x2="100" y2="96"/>
+            <line x1="24" y1="20" x2="24" y2="100"/><line x1="42" y1="20" x2="42" y2="100"/>
+            <line x1="60" y1="20" x2="60" y2="100"/><line x1="78" y1="20" x2="78" y2="100"/>
+            <line x1="96" y1="20" x2="96" y2="100"/>
+          </g>
+          <!-- Diagonal golden winning line -->
+          <line x1="24" y1="96" x2="96" y2="24" stroke="#d4af37" stroke-width="2" stroke-opacity="0.7" stroke-dasharray="3 3"/>
+          <!-- Five obsidian stones in a row -->
+          <circle cx="24" cy="96" r="7.5" fill="url(#obsidianStone)" stroke="#d4af37" stroke-width="0.9" stroke-opacity="0.65"/>
+          <circle cx="42" cy="78" r="7.5" fill="url(#obsidianStone)" stroke="#d4af37" stroke-width="0.9" stroke-opacity="0.65"/>
+          <circle cx="60" cy="60" r="7.5" fill="url(#obsidianStone)" stroke="#d4af37" stroke-width="1.3"/>
+          <circle cx="78" cy="42" r="7.5" fill="url(#obsidianStone)" stroke="#d4af37" stroke-width="0.9" stroke-opacity="0.65"/>
+          <circle cx="96" cy="24" r="7.5" fill="url(#obsidianStone)" stroke="#d4af37" stroke-width="0.9" stroke-opacity="0.65"/>
+          <!-- Ivory counter stones -->
+          <circle cx="42" cy="42" r="7.2" fill="url(#ivoryStone)"/>
+          <circle cx="78" cy="78" r="7.2" fill="url(#ivoryStone)"/>
+          <circle cx="60" cy="96" r="7.2" fill="url(#ivoryStone)"/>
+        </svg>
+      `,
+      xiangqi: `
+        <svg class="emblem-svg w-24 h-24" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="woodDisc" cx="35%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#5a3622"/>
+              <stop offset="60%" stop-color="#331c11"/>
+              <stop offset="100%" stop-color="#1a0d08"/>
+            </radialGradient>
+          </defs>
+          <!-- Palace diagonal lines -->
+          <g stroke="#c8a258" stroke-opacity="0.32" stroke-width="1.2">
+            <rect x="22" y="22" width="76" height="76" rx="2"/>
+            <line x1="22" y1="22" x2="98" y2="98"/>
+            <line x1="98" y1="22" x2="22" y2="98"/>
+          </g>
+          <!-- Ornate circular Chinese chess piece -->
+          <circle cx="60" cy="60" r="34" fill="url(#woodDisc)" stroke="#d4af37" stroke-width="2.2"/>
+          <circle cx="60" cy="60" r="28" stroke="#d4af37" stroke-width="1" stroke-opacity="0.65" stroke-dasharray="3 2"/>
+          <!-- Stylized seal emblem inside disc -->
+          <text x="60" y="69" text-anchor="middle" fill="#f3d689" font-family="Georgia, serif" font-size="28" font-weight="700">帥</text>
+        </svg>
+      `,
+      chess: `
+        <svg class="emblem-svg w-24 h-24" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="goldPiece" x1="20%" y1="10%" x2="80%" y2="95%">
+              <stop offset="0%" stop-color="#f7e3a8"/>
+              <stop offset="50%" stop-color="#d4af37"/>
+              <stop offset="100%" stop-color="#7c5b1b"/>
+            </linearGradient>
+          </defs>
+          <!-- Subtle checkered board accent -->
+          <g fill="#c8a258" fill-opacity="0.14">
+            <rect x="20" y="76" width="20" height="20"/><rect x="60" y="76" width="20" height="20"/>
+            <rect x="40" y="56" width="20" height="20"/><rect x="80" y="56" width="20" height="20"/>
+          </g>
+          <!-- King Crown Cross in background -->
+          <path d="M77 26V36M72 31H82" stroke="#c8a258" stroke-width="2" stroke-linecap="round" stroke-opacity="0.65"/>
+          <path d="M64 52L69 39L77 45L85 39L90 52H64Z" fill="#c8a258" fill-opacity="0.22" stroke="#c8a258" stroke-width="1.3"/>
+          <!-- Sculpted Golden Knight Silhouette -->
+          <path d="M34 94H78L75 86H37L34 94Z" fill="url(#goldPiece)"/>
+          <path d="M40 84C41 68 48 61 52 54C46 55 41 59 38 61C35 58 35 52 39 46L49 34L48 26L56 30C64 31 71 39 72 52C73 63 69 74 71 84H40Z" fill="url(#goldPiece)" stroke="#1a1510" stroke-width="1"/>
+          <circle cx="51" cy="40" r="1.8" fill="#1a1510"/>
+        </svg>
+      `,
+      aeroplane_chess: `
+        <svg class="emblem-svg w-24 h-24" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="wingGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fce9b0"/>
+              <stop offset="55%" stop-color="#d4af37"/>
+              <stop offset="100%" stop-color="#8b651e"/>
+            </linearGradient>
+          </defs>
+          <!-- Four-quadrant flight ring -->
+          <circle cx="60" cy="60" r="44" stroke="#c8a258" stroke-width="1.2" stroke-opacity="0.35"/>
+          <path d="M60 16A44 44 0 0 1 104 60" stroke="#10b981" stroke-width="2.2" stroke-opacity="0.7" stroke-linecap="round"/>
+          <path d="M104 60A44 44 0 0 1 60 104" stroke="#d4af37" stroke-width="2.2" stroke-opacity="0.7" stroke-linecap="round"/>
+          <path d="M60 104A44 44 0 0 1 16 60" stroke="#e11d48" stroke-width="2.2" stroke-opacity="0.65" stroke-linecap="round"/>
+          <path d="M16 60A44 44 0 0 1 60 16" stroke="#38bdf8" stroke-width="2.2" stroke-opacity="0.65" stroke-linecap="round"/>
+          <!-- Sleek golden aircraft -->
+          <path d="M60 28L66 52L88 64L88 70L66 64L64 81L72 87V92L60 88L48 92V87L56 81L54 64L32 70V64L54 52L60 28Z" fill="url(#wingGold)"/>
+          <!-- Mini luxury die -->
+          <rect x="78" y="24" width="18" height="18" rx="4" fill="#1d1814" stroke="#d4af37" stroke-width="1.4"/>
+          <circle cx="83.5" cy="29.5" r="1.4" fill="#f3ede2"/>
+          <circle cx="87" cy="33" r="1.4" fill="#d4af37"/>
+          <circle cx="90.5" cy="36.5" r="1.4" fill="#f3ede2"/>
+        </svg>
+      `,
+      jungle_chess: `
+        <svg class="emblem-svg w-24 h-24" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="crestGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f8e5ad"/>
+              <stop offset="55%" stop-color="#c8a258"/>
+              <stop offset="100%" stop-color="#7a571c"/>
+            </linearGradient>
+          </defs>
+          <!-- Heraldic shield frame -->
+          <path d="M60 18L94 30V58C94 80 78 96 60 103C42 96 26 80 26 58V30L60 18Z" fill="#181410" stroke="url(#crestGold)" stroke-width="2"/>
+          <!-- Stylized crown at top -->
+          <path d="M46 38L51 29L60 35L69 29L74 38H46Z" fill="url(#crestGold)"/>
+          <!-- Stylized beast paw emblem -->
+          <circle cx="46" cy="54" r="4.2" fill="#d4af37"/>
+          <circle cx="55.5" cy="48.5" r="4.5" fill="#d4af37"/>
+          <circle cx="64.5" cy="48.5" r="4.5" fill="#d4af37"/>
+          <circle cx="74" cy="54" r="4.2" fill="#d4af37"/>
+          <path d="M48 67C48 60 53 56 60 56C67 56 72 60 72 67C72 72 67 75 60 75C53 75 48 72 48 67Z" fill="url(#crestGold)"/>
+          <!-- Jade river waves -->
+          <path d="M38 83C44 79 50 87 56 83C62 79 68 87 74 83C78 80 80 82 82 83" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M44 90C49 87 54 93 60 90C66 87 71 93 76 90" stroke="#10b981" stroke-width="1.6" stroke-opacity="0.7" stroke-linecap="round"/>
+        </svg>
+      `,
+      mcr_mahjong: `
+        <svg class="emblem-svg w-24 h-24" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="tileIvory" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fdfbf7"/>
+              <stop offset="100%" stop-color="#dfd3be"/>
+            </linearGradient>
+            <linearGradient id="tileJade" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#065f46"/>
+            </linearGradient>
+          </defs>
+          <!-- Back tile (subtle depth) -->
+          <rect x="26" y="24" width="44" height="60" rx="7" fill="url(#tileJade)" stroke="#c8a258" stroke-width="1" stroke-opacity="0.5"/>
+          <rect x="30" y="24" width="40" height="56" rx="6" fill="url(#tileIvory)" fill-opacity="0.88"/>
+          <!-- Front hero Mahjong tile (Red Dragon / Zhong style) -->
+          <rect x="44" y="34" width="50" height="66" rx="8" fill="url(#tileJade)"/>
+          <rect x="48" y="34" width="46" height="62" rx="7" fill="url(#tileIvory)" stroke="#c8a258" stroke-width="1.2"/>
+          <!-- Classic geometric red & gold center emblem -->
+          <rect x="59" y="51" width="24" height="16" rx="2" stroke="#b91c1c" stroke-width="2.8" fill="none"/>
+          <line x1="71" y1="43" x2="71" y2="85" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="71" cy="59" r="2.2" fill="#d4af37"/>
+        </svg>
+      `,
+      sichuan_mahjong: `
+        <svg class="emblem-svg w-24 h-24" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="scIvory" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fffdf9"/>
+              <stop offset="100%" stop-color="#e5d7be"/>
+            </linearGradient>
+          </defs>
+          <!-- Dynamic fanned Mahjong tiles -->
+          <g transform="rotate(-14 48 76)">
+            <rect x="24" y="34" width="38" height="54" rx="6" fill="#065f46"/>
+            <rect x="27" y="34" width="35" height="51" rx="5.5" fill="url(#scIvory)" stroke="#c8a258" stroke-width="1"/>
+            <circle cx="44.5" cy="51" r="6" stroke="#10b981" stroke-width="2"/>
+            <circle cx="44.5" cy="68" r="6" stroke="#b91c1c" stroke-width="2"/>
+          </g>
+          <g transform="rotate(12 72 76)">
+            <rect x="58" y="34" width="38" height="54" rx="6" fill="#7f1d1d"/>
+            <rect x="61" y="34" width="35" height="51" rx="5.5" fill="url(#scIvory)" stroke="#d4af37" stroke-width="1.2"/>
+            <path d="M78.5 47L83 58L78.5 69L74 58L78.5 47Z" fill="#b91c1c"/>
+          </g>
+          <!-- Crimson-gold sparks for fast-paced Bloody Rules -->
+          <path d="M60 18L62.5 25L69 27.5L62.5 30L60 37L57.5 30L51 27.5L57.5 25L60 18Z" fill="#d4af37"/>
+          <circle cx="94" cy="28" r="2.2" fill="#f43f5e"/>
+          <circle cx="24" cy="30" r="2" fill="#d4af37"/>
+        </svg>
+      `
+    };
+
+    /**
+     * Master catalog of the 8 curated games (Links Only).
+     */
+    const GAME_CATALOG = [
+      {
+        id: "peg_solitaire",
+        href: "peg_solitaire_luxury.html",
+        category: "tabletop",
+        status: "live",
+        players: { zh: "单人 · 联机", en: "1P · Co-op" },
+        title: { zh: "孔明棋", en: "Peg Solitaire" },
+        desc: {
+          zh: "33孔经典独立钻石，支持实时多人协作与典藏材质切换。",
+          en: "Classic 33-hole puzzle with real-time co-op and luxury materials."
+        }
+      },
+      {
+        id: "gomoku",
+        href: "gomoku.html",
+        category: "chess",
+        status: "planned",
+        players: { zh: "双人", en: "2P" },
+        title: { zh: "五子棋", en: "Gomoku" },
+        desc: {
+          zh: "黑白纵横，五子连珠，兼具简洁规则与深邃攻防计算。",
+          en: "Pure tactical alignment—first to connect five stones in a row wins."
+        }
+      },
+      {
+        id: "xiangqi",
+        href: "xiangqi.html",
+        category: "chess",
+        status: "planned",
+        players: { zh: "双人", en: "2P" },
+        title: { zh: "中国象棋", en: "Xiangqi" },
+        desc: {
+          zh: "楚河汉界，车马炮兵，领略千年东方兵法与九宫博弈。",
+          en: "Ancient Chinese strategy across the river with palace tactics."
+        }
+      },
+      {
+        id: "chess",
+        href: "chess.html",
+        category: "chess",
+        status: "planned",
+        players: { zh: "双人", en: "2P" },
+        title: { zh: "国际象棋", en: "International Chess" },
+        desc: {
+          zh: "六十四格王权交锋，经典开局、中局战术与精密残局。",
+          en: "Timeless royal strategy across sixty-four checkered squares."
+        }
+      },
+      {
+        id: "aeroplane_chess",
+        href: "aeroplane_chess.html",
+        category: "tabletop",
+        status: "planned",
+        players: { zh: "2–4人", en: "2–4P" },
+        title: { zh: "飞行棋", en: "Aeroplane Chess" },
+        desc: {
+          zh: "掷骰起飞、捷径跃迁与击落对手，轻松欢快的聚会经典。",
+          en: "Dice-driven flight race with shortcuts, jumps, and classic fun."
+        }
+      },
+      {
+        id: "jungle_chess",
+        href: "jungle_chess.html",
+        category: "tabletop",
+        status: "planned",
+        players: { zh: "双人", en: "2P" },
+        title: { zh: "斗兽棋", en: "Jungle Chess" },
+        desc: {
+          zh: "象狮虎豹狼狗猫鼠，渡河设陷与智取兽穴的趣味对决。",
+          en: "Heraldic animal hierarchy with river crossings and den captures."
+        }
+      },
+      {
+        id: "mcr_mahjong",
+        href: "mcr_mahjong.html",
+        category: "mahjong",
+        status: "planned",
+        players: { zh: "四人", en: "4P" },
+        title: { zh: "国标麻将", en: "MCR Mahjong" },
+        desc: {
+          zh: "八十一种标准番型，八番起和，严谨优雅的竞技麻将体系。",
+          en: "Official 81-pattern competition rules with 8-point minimum hand."
+        }
+      },
+      {
+        id: "sichuan_mahjong",
+        href: "sichuan_mahjong.html",
+        category: "mahjong",
+        status: "planned",
+        players: { zh: "四人", en: "4P" },
+        title: { zh: "四川麻将", en: "Sichuan Mahjong" },
+        desc: {
+          zh: "定缺换三张、刮风下雨、血战到底，节奏明快酣畅淋漓。",
+          en: "Fast-paced Bloody Rules featuring suit voiding and thrilling rounds."
+        }
+      }
+    ];
+
+    /**
+     * Application state (language persisted in localStorage, defaulting to 'zh').
+     */
+    const appState = {
+      lang: localStorage.getItem("pavilion_lang") === "en" ? "en" : "zh",
+      category: "all"
+    };
+
+    /**
+     * Renders the filtered game cards into the responsive grid.
+     */
+    function renderGames() {
+      const grid = document.getElementById("games-grid");
+      const t = I18N[appState.lang];
+      const filtered = appState.category === "all"
+        ? GAME_CATALOG
+        : GAME_CATALOG.filter(game => game.category === appState.category);
+
+      // Update game count indicator
+      document.getElementById("game-count-indicator").textContent =
+        t.countShowing.replace("{count}", filtered.length);
+
+      grid.innerHTML = "";
+
+      filtered.forEach((game, index) => {
+        const isLive = game.status === "live";
+        const card = document.createElement("a");
+        card.href = game.href;
+        card.className = `game-card card-animate group rounded-2xl flex flex-col justify-between ${isLive ? "is-live" : ""}`;
+        card.style.animationDelay = `${index * 45}ms`;
+
+        const statusBadgeHtml = isLive
+          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+               <span>${t.statusLive}</span>
+             </span>`
+          : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#221d18]/90 text-[#a69882] border border-[#c8a258]/20">
+               <span class="w-1.5 h-1.5 rounded-full bg-[#c8a258]/50"></span>
+               <span>${t.statusPlanned}</span>
+             </span>`;
+
+        const actionLabel = isLive ? t.enterAction : t.previewLink;
+
+        card.innerHTML = `
+          <!-- Top Emblem Pedestal -->
+          <div class="emblem-stage relative px-5 pt-5 pb-4 flex flex-col items-center justify-center">
+            <div class="w-full flex items-center justify-between mb-3">
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#14110e]/90 border border-[#c8a258]/20 text-[#cbbca4]">
+                ${game.players[appState.lang]}
+              </span>
+              ${statusBadgeHtml}
+            </div>
+            <div class="my-1 flex items-center justify-center">
+              ${GAME_EMBLEMS[game.id]}
+            </div>
+          </div>
+
+          <!-- Card Body & Footer -->
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4 relative z-10">
+            <div>
+              <h2 class="font-display text-lg font-semibold tracking-wide text-[#f3ede2] group-hover:text-[#e8ca78] transition-colors">
+                ${game.title[appState.lang]}
+              </h2>
+              <p class="mt-1.5 text-xs sm:text-[13px] text-[#a99c87] leading-relaxed line-clamp-2">
+                ${game.desc[appState.lang]}
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-[#c8a258]/12 flex items-center justify-between text-xs font-medium">
+              <span class="font-mono text-[11px] text-[#7c705d] truncate max-w-[60%]">${game.href}</span>
+              <span class="inline-flex items-center gap-1 text-[#d4af37] group-hover:text-[#f5dfa0] transition-colors shrink-0">
+                <span>${actionLabel}</span>
+                <span class="enter-arrow" aria-hidden="true">→</span>
+              </span>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    /**
+     * Applies the selected language across all static text, toggle buttons, and game cards.
+     */
+    function applyLanguage(lang) {
+      appState.lang = lang;
+      localStorage.setItem("pavilion_lang", lang);
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+
+      const t = I18N[lang];
+      document.title = t.pageTitle;
+
+      const textMap = {
+        "nav-brand-title": t.navBrandTitle,
+        "nav-brand-sub": t.navBrandSub,
+        "nav-status-summary": t.navStatusSummary,
+        "hero-kicker": t.heroKicker,
+        "hero-title": t.heroTitle,
+        "hero-subtitle": t.heroSubtitle,
+        "filter-label-all": t.filterAll,
+        "filter-label-chess": t.filterChess,
+        "filter-label-tabletop": t.filterTabletop,
+        "filter-label-mahjong": t.filterMahjong,
+        "footer-brand": t.footerBrand,
+        "footer-note": t.footerNote
+      };
+
+      Object.entries(textMap).forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      });
+
+      // Style active language pill
+      const btnZh = document.getElementById("btn-lang-zh");
+      const btnEn = document.getElementById("btn-lang-en");
+      if (lang === "zh") {
+        btnZh.className = "px-3 py-1 rounded-full transition-all bg-gradient-to-r from-[#d4af37] to-[#b8902e] text-[#14100b]";
+        btnEn.className = "px-3 py-1 rounded-full transition-all text-[#b5a894] hover:text-[#f3ede2]";
+      } else {
+        btnEn.className = "px-3 py-1 rounded-full transition-all bg-gradient-to-r from-[#d4af37] to-[#b8902e] text-[#14100b]";
+        btnZh.className = "px-3 py-1 rounded-full transition-all text-[#b5a894] hover:text-[#f3ede2]";
+      }
+
+      renderGames();
+    }
+
+    /**
+     * Initializes event listeners for language switching and category filtering.
+     */
+    function initEvents() {
+      document.getElementById("btn-lang-zh").addEventListener("click", () => applyLanguage("zh"));
+      document.getElementById("btn-lang-en").addEventListener("click", () => applyLanguage("en"));
+
+      const filterButtons = document.querySelectorAll(".filter-pill");
+      filterButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          appState.category = btn.dataset.category;
+          filterButtons.forEach(b => b.classList.toggle("is-active", b === btn));
+          renderGames();
+        });
+      });
+    }
+
+    // Boot application on DOM ready
+    window.addEventListener("DOMContentLoaded", () => {
+      initEvents();
+      applyLanguage(appState.lang);
+    });
+  </script>
+</body>
+</html>
